@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Recommander un bien · David DOL</title>
-<meta name="description" content="Recommandez un bien à vendre à David DOL, conseiller immobilier Century 21 Aristide Briand à Carpentras, et recevez 200 € si la vente se conclut.">
+<meta name="description" content="Recommandez un bien à vendre à David DOL, conseiller immobilier indépendant, et recevez 200 € si la vente se conclut.">
 <meta name="robots" content="noindex, nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Barlow+Semi+Condensed:wght@700&display=swap">
@@ -86,7 +86,8 @@ footer a{color:#fff}
 <body>
 <div id="app"><p class="narrow" style="padding:40px 20px">Chargement…</p></div>
 <footer><div class="wrap">
-<p style="margin:0 0 6px"><strong style="color:#fff">David DOL</strong> · agent commercial indépendant, mandataire de Century 21 Aristide Briand (EURL Hervé Pierre Immobilier, 200 place Aristide Briand, 84200 Carpentras) · carte professionnelle CPI 8401 2017 000 023 147 · RSAC <span data-cfg="rsac"></span></p>
+<p style="margin:0 0 6px"><strong style="color:#fff">David DOL · Entreprise individuelle</strong> · agent commercial en immobilier, indépendant · SIRET <span data-cfg="siret"></span> · RSAC <span data-cfg="rsac"></span></p>
+<p style="margin:0 0 6px;font-size:12px">Mentions légales : agent commercial habilité par EURL Hervé Pierre Immobilier (Century 21 Aristide Briand, 84200 Carpentras), carte professionnelle CPI 8401 2017 000 023 147. Ce site et les primes relèvent de la seule entreprise de David DOL.</p>
 <p style="margin:0"><a href="#conditions">Conditions et confidentialité</a> · 06 80 10 19 55</p>
 </div></footer>
 
@@ -124,7 +125,7 @@ const clearDraft = () => { try { localStorage.removeItem(DRAFT); } catch {} };
 const MENTIONS = `
 <p><strong>Propriété des contacts.</strong> Les coordonnées du propriétaire et les informations sur le bien sont transmises à l’agence Century 21 Aristide Briand (EURL Hervé Pierre Immobilier), à laquelle elles appartiennent. La base de données de David DOL ne sert qu’au suivi des recommandations et des primes.</p>
 <p><strong>Prime à la seule charge de David DOL.</strong> La prime est due et payée par David DOL, agent commercial indépendant, à ses seuls frais. L’agence Century 21 Aristide Briand n’est pas partie à cette convention et ne doit aucune somme à l’apporteur.</p>
-<p><strong>Finalité.</strong> Toutes les recommandations sont destinées à aboutir à un mandat confié à l’agence Century 21 Aristide Briand.</p>`;
+<p><strong>Finalité.</strong> Toutes les recommandations sont destinées à aboutir à un mandat de vente classique, signé par l’intermédiaire de David DOL.</p>`;
 
 async function refresh() {
   const { data: { session } } = await sb.auth.getSession();
@@ -150,7 +151,7 @@ function bindTop() { const b = document.getElementById('logout'); if (b) b.oncli
 function pageAccueil() {
   app.innerHTML = topbar() + `
   <section class="hero"><div class="narrow">
-    <p class="eyebrow">Century 21 Aristide Briand · Carpentras</p>
+    <p class="eyebrow">David DOL · Conseiller immobilier indépendant · Carpentras et alentours</p>
     <h1>Recommander un bien</h1>
     <p>Vous connaissez quelqu’un qui souhaite vendre son bien immobilier ?</p>
     <p class="big">${CFG.prime} €</p>
@@ -162,7 +163,7 @@ function pageAccueil() {
     <h2>Comment ça marche</h2>
     <ol class="steps">
       <li><span class="num">1</span><span>Vous transmettez les coordonnées du propriétaire, avec son accord.</span></li>
-      <li><span class="num">2</span><span>David DOL le contacte, estime le bien et l’accompagne jusqu’à la vente, avec l’agence Century 21 Aristide Briand.</span></li>
+      <li><span class="num">2</span><span>David DOL le contacte, estime le bien et, s’il obtient le mandat de vente, l’accompagne jusqu’à la vente. Vous êtes prévenu à chaque étape.</span></li>
       <li><span class="num">3</span><span>À la signature de l’acte chez le notaire, vos ${CFG.prime} € vous sont acquis et versés par virement sous 30 jours.</span></li>
     </ol>
     <p class="muted">Une recommandation peut être refusée. Si le bien a déjà été recommandé, le premier apporteur est retenu. <a href="#conditions">Conditions et confidentialité</a></p>
@@ -295,16 +296,16 @@ async function pageConvention(id) {
   </div><p class="err" id="ce"></p></div>
   <div class="conv">
     <div class="head"><div><p style="margin:0;font-weight:700;font-size:15px">David DOL — entrepreneur individuel</p>
-      <p class="muted" style="margin:0;font-size:12px">Agent commercial indépendant · SIRET ${esc(CFG.siret)} · RSAC ${esc(CFG.rsac)}<br>${esc(CFG.adresse)} · ${esc(CFG.email)} · ${esc(CFG.tel)}<br>Mandataire de Century 21 Aristide Briand (EURL Hervé Pierre Immobilier, 200 place Aristide Briand, 84200 Carpentras), carte professionnelle CPI 8401 2017 000 023 147</p></div>
+      <p class="muted" style="margin:0;font-size:12px">Agent commercial indépendant · SIRET ${esc(CFG.siret)} · RSAC ${esc(CFG.rsac)}<br>${esc(CFG.adresse)} · ${esc(CFG.email)} · ${esc(CFG.tel)}<br>Agent commercial habilité par EURL Hervé Pierre Immobilier (Century 21 Aristide Briand, 200 place Aristide Briand, 84200 Carpentras), carte professionnelle CPI 8401 2017 000 023 147</p></div>
       <p class="muted" style="margin:0;text-align:right;white-space:nowrap;font-size:12px">Réf. ${esc(r.ref)}<br>${esc(d(r.created_at))}<br>Conditions ${esc(r.conditions_version)}</p></div>
     <h1>CONVENTION D’APPORT D’AFFAIRES OCCASIONNEL</h1>
-    <p>Entre <strong>David DOL</strong>, agent commercial indépendant, ci-après « l’entreprise », et <strong>${esc((ap?.prenom || '') + ' ' + (ap?.nom || ''))}</strong>, ${esc(ap?.adresse || '[adresse]')}, ${esc(ap?.email || '')}, ci-après « l’apporteur ».</p>
+    <p>Entre <strong>David DOL, entreprise individuelle</strong>, agent commercial en immobilier indépendant, ci-après « l’entreprise », et <strong>${esc((ap?.prenom || '') + ' ' + (ap?.nom || ''))}</strong>, ${esc(ap?.adresse || '[adresse]')}, ${esc(ap?.email || '')}, ci-après « l’apporteur ».</p>
     <p><strong>Objet.</strong> L’apporteur transmet ponctuellement une information ou réalise une simple mise en relation concernant un bien situé à ${esc(r.commune)} (réf. ${esc(r.ref)}). Il ne dispose d’aucun mandat pour négocier, estimer, faire visiter, recueillir des fonds, signer ou engager l’entreprise ou l’agence.</p>
     ${MENTIONS}
     <p><strong>Acceptation.</strong> L’entreprise reste libre de donner suite ou non à la recommandation et peut la refuser sans avoir à se justifier.</p>
     <p><strong>Antériorité.</strong> Si le même bien a déjà été recommandé par un autre apporteur, seul le premier apport, horodaté, est retenu ; l’apporteur en est informé avec la date de ce premier apport.</p>
     <p><strong>Durée.</strong> La recommandation est valable 12 mois à compter de sa transmission, soit jusqu’au ${esc(d(r.valid_until))}.</p>
-    <p><strong>Rémunération.</strong> Une somme forfaitaire de ${CFG.prime} € est due si la recommandation, acceptée et non antérieurement signalée, conduit pendant cette durée à la vente effective du bien par l’intermédiaire de l’agence Century 21 Aristide Briand, constatée par la signature de l’acte authentique. Aucune somme n’est due du seul fait de transmettre une information. Le paiement intervient par virement dans les 30 jours suivant la signature de l’acte ; l’entreprise contacte l’apporteur pour l’organiser.</p>
+    <p><strong>Rémunération.</strong> Une somme forfaitaire de ${CFG.prime} € est due si la recommandation, acceptée et non antérieurement signalée, conduit pendant cette durée à la signature d’un mandat de vente obtenu par David DOL, puis à la vente effective du bien sous ce mandat, constatée par la signature de l’acte authentique. Aucune somme n’est due du seul fait de transmettre une information. Le paiement intervient par virement dans les 30 jours suivant la signature de l’acte ; l’entreprise contacte l’apporteur pour l’organiser.</p>
     <p><strong>Données personnelles.</strong> Les données sont utilisées pour le suivi de la recommandation et de la prime. Droit d’accès, de rectification et de suppression : ${esc(CFG.email)}.</p>
     <div class="sig"><div><p style="font-weight:600;margin:0 0 6px">L’apporteur</p><p class="muted" style="margin:0">${r.conv_accepte_le ? 'Acceptée en ligne le ' + esc(dt(r.conv_accepte_le)) : 'Non encore acceptée'}</p></div>
       <div><p style="font-weight:600;margin:0 0 6px">David DOL</p><p class="muted" style="margin:0">${r.conv_signe_ei_le ? 'Signée en ligne le ' + esc(dt(r.conv_signe_ei_le)) : 'Non encore signée'}</p></div></div>
@@ -409,11 +410,11 @@ async function pageAdmin() {
 function pageConditions() {
   app.innerHTML = topbar() + `<section class="band"><div class="narrow stack">
     <h1>Conditions et confidentialité</h1>
-    <p><strong>Qui ?</strong> David DOL, agent commercial indépendant (SIRET ${esc(CFG.siret)}, RSAC ${esc(CFG.rsac)}), mandataire de l’agence Century 21 Aristide Briand, EURL Hervé Pierre Immobilier, 200 place Aristide Briand, 84200 Carpentras, carte professionnelle CPI 8401 2017 000 023 147.</p>
-    <p><strong>La prime.</strong> ${CFG.prime} € par recommandation aboutissant à la vente du bien par l’agence, constatée par l’acte authentique, dans les 12 mois suivant la transmission. Virement sous 30 jours après l’acte. Une recommandation peut être refusée. En cas de doublon, le premier apporteur est retenu et le suivant en est informé avec la date du premier apport. Aucune somme n’est due pour la seule transmission d’une information.</p>
+    <p><strong>Qui ?</strong> David DOL, entreprise individuelle, agent commercial en immobilier indépendant (SIRET ${esc(CFG.siret)}, RSAC ${esc(CFG.rsac)}). Ce site et les primes relèvent de sa seule entreprise. Mentions légales : agent commercial habilité par EURL Hervé Pierre Immobilier (Century 21 Aristide Briand, 200 place Aristide Briand, 84200 Carpentras), carte professionnelle CPI 8401 2017 000 023 147.</p>
+    <p><strong>La prime.</strong> ${CFG.prime} € par recommandation aboutissant à un mandat de vente obtenu par David DOL puis à la vente du bien sous ce mandat, constatée par l’acte authentique, dans les 12 mois suivant la transmission. Virement sous 30 jours après l’acte. Une recommandation peut être refusée. En cas de doublon, le premier apporteur est retenu et le suivant en est informé avec la date du premier apport. Aucune somme n’est due pour la seule transmission d’une information.</p>
     ${MENTIONS}
     <p><strong>Rôle de l’apporteur.</strong> Simple mise en relation, à titre occasionnel. L’apporteur ne négocie pas, n’estime pas, ne fait pas visiter et ne reçoit aucun fonds.</p>
-    <p><strong>Données personnelles.</strong> Responsable : David DOL. Données collectées : identité et coordonnées de l’apporteur ; coordonnées du propriétaire transmises avec son accord ; informations sur le bien. Finalité : suivi des recommandations et des primes, transmission à l’agence. Conservation : durée de la recommandation puis obligations comptables. Aucune revente, aucun envoi publicitaire. Hébergement des données : Supabase (Union européenne, Paris). Droits d’accès, de rectification et de suppression : ${esc(CFG.email)}.</p>
+    <p><strong>Données personnelles.</strong> Responsable : David DOL. Données collectées : identité et coordonnées de l’apporteur ; coordonnées du propriétaire transmises avec son accord ; informations sur le bien. Finalité : suivi des recommandations et des primes, prise de contact avec le propriétaire. Conservation : durée de la recommandation puis obligations comptables. Aucune revente, aucun envoi publicitaire. Hébergement des données : Supabase (Union européenne, Paris). Droits d’accès, de rectification et de suppression : ${esc(CFG.email)}.</p>
     <p><a class="btn" href="#accueil">Retour</a></p>
   </div></section>`;
   bindTop();
