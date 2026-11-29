@@ -163,7 +163,7 @@ function askCode() {
     e.preventDefault();
     if (await sha(inp.value.replace(/\D/g, '')) !== CODE_H) { m.querySelector('#pce').textContent = 'Code incorrect.'; inp.value = ''; return; }
     try { sessionStorage.setItem('priv', '1'); } catch {}
-    m.remove(); location.hash = '#admin'; route();
+    m.remove(); if (!S.session) saveDraft({ ...loadDraft(), email: CFG.email }); location.hash = '#admin'; route();
   };
 }
 document.getElementById('ctl').onclick = askCode;
