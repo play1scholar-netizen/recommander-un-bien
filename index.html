@@ -123,8 +123,6 @@ const saveDraft = o => { try { localStorage.setItem(DRAFT, JSON.stringify(o)); }
 const clearDraft = () => { try { localStorage.removeItem(DRAFT); } catch {} };
 
 const MENTIONS = `
-<p><strong>Propriété des contacts.</strong> Les coordonnées du propriétaire et les informations sur le bien sont transmises à l’agence Century 21 Aristide Briand (EURL Hervé Pierre Immobilier), à laquelle elles appartiennent. La base de données de David DOL ne sert qu’au suivi des recommandations et des primes.</p>
-<p><strong>Prime à la seule charge de David DOL.</strong> La prime est due et payée par David DOL, agent commercial indépendant, à ses seuls frais. L’agence Century 21 Aristide Briand n’est pas partie à cette convention et ne doit aucune somme à l’apporteur.</p>
 <p><strong>Finalité.</strong> Toutes les recommandations sont destinées à aboutir à un mandat de vente classique, signé par l’intermédiaire de David DOL.</p>`;
 
 async function refresh() {
