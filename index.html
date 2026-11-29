@@ -173,7 +173,7 @@ function topbar() {
   return `<div class="topbar"><div class="wrap"><a href="#accueil">Recommander un bien</a>
   <span style="display:flex;gap:16px;align-items:center;flex-wrap:wrap"><a href="#espace">Mon espace</a><button id="logout">Se déconnecter</button></span></div></div>`;
 }
-function bindTop() { const b = document.getElementById('logout'); if (b) b.onclick = async () => { await sb.auth.signOut(); location.hash = '#accueil'; route(); }; }
+function bindTop() { const b = document.getElementById('logout'); if (b) b.onclick = async () => { await sb.auth.signOut(); try { sessionStorage.clear(); } catch {} S.session = null; location.hash = '#accueil'; route(); }; }
 
 // ===== Pages =====
 function pageAccueil() {
@@ -199,13 +199,58 @@ function pageAccueil() {
   bindTop();
 }
 
+// ===== Connexion : e-mail + code personnel à 4 chiffres =====
+const pinPwd = (email, pin) => 'rub#' + pin + '#' + String(email).toLowerCase();
+const unlocked = () => { try { return sessionStorage.getItem('unlocked') === '1'; } catch { return false; } };
+const setUnlocked = () => { try { sessionStorage.setItem('unlocked', '1'); } catch {} };
+const pinOk = v => /^\d{4}$/.test(v);
+function gate(next) {
+  if (!S.session) { pageConnexion(next); return true; }
+  const md = S.session.user.user_metadata || {};
+  if (!md.pin_set) { pageCreerCode(next); return true; }
+  if (!unlocked()) { pageVerrou(next); return true; }
+  return false;
+}
+const pinInput = (id, lbl) => `<div><label for="${id}">${lbl}</label><input id="${id}" class="code" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" required></div>`;
+
 function pageConnexion(next) {
   const dr = loadDraft();
   app.innerHTML = topbar() + `
-  <section class="hero"><div class="narrow"><p class="eyebrow">Recommander un bien</p><h1>Connexion</h1><p>Indiquez votre e-mail : vous recevez un code à 6 chiffres. Pas de mot de passe.</p></div></section>
+  <section class="hero"><div class="narrow"><p class="eyebrow">Recommander un bien</p><h1>Connexion</h1><p>Votre e-mail et votre code personnel à 4 chiffres.</p></div></section>
+  <section class="band"><div class="narrow stack">
+    <form id="fl" class="card stack">
+      <div><label for="em">Votre e-mail</label><input id="em" type="email" autocomplete="email" required value="${esc(dr.email || '')}"></div>
+      ${pinInput('pn0', 'Votre code à 4 chiffres')}
+      <button class="btn full" type="submit">Se connecter</button>
+      <p class="err" id="el" role="alert"></p>
+    </form>
+    <div class="card stack">
+      <p style="margin:0"><strong>Première connexion ou code oublié ?</strong></p>
+      <p class="muted" style="margin:0">Recevez un code par e-mail pour valider votre adresse, puis choisissez votre code à 4 chiffres.</p>
+      <button class="btn out full" type="button" id="goOtp">Recevoir un code par e-mail</button>
+    </div>
+  </div></section>`;
+  bindTop();
+  document.getElementById('fl').onsubmit = async e => {
+    e.preventDefault();
+    const email = document.getElementById('em').value.trim().toLowerCase(), pin = document.getElementById('pn0').value.trim();
+    const el = document.getElementById('el'); el.textContent = '';
+    if (!pinOk(pin)) { el.textContent = 'Le code doit contenir 4 chiffres.'; return; }
+    const b = e.target.querySelector('button'); b.disabled = true; b.textContent = 'Connexion…';
+    const { error } = await sb.auth.signInWithPassword({ email, password: pinPwd(email, pin) });
+    b.disabled = false; b.textContent = 'Se connecter';
+    if (error) { el.textContent = 'E-mail ou code incorrect. Code oublié ? Utilisez « Recevoir un code par e-mail ».'; return; }
+    saveDraft({ ...loadDraft(), email }); setUnlocked(); await refresh(); location.hash = next; route();
+  };
+  document.getElementById('goOtp').onclick = () => pageOtp(next, document.getElementById('em').value.trim().toLowerCase());
+}
+
+function pageOtp(next, pre) {
+  app.innerHTML = topbar() + `
+  <section class="hero"><div class="narrow"><p class="eyebrow">Recommander un bien</p><h1>Valider mon e-mail</h1><p>Vous recevez un code à 6 chiffres par e-mail. Pas de mot de passe.</p></div></section>
   <section class="band"><div class="narrow stack">
     <form id="f1" class="card stack">
-      <div><label for="em">Votre e-mail</label><input id="em" type="email" autocomplete="email" required value="${esc(dr.email || '')}"></div>
+      <div><label for="em">Votre e-mail</label><input id="em" type="email" autocomplete="email" required value="${esc(pre || loadDraft().email || '')}"></div>
       <button class="btn full" type="submit">Recevoir mon code</button>
       <p class="err" id="e1" role="alert"></p>
     </form>
@@ -217,10 +262,12 @@ function pageConnexion(next) {
       <button class="btn out full" type="button" id="back">Changer d’e-mail</button>
       <p class="err" id="e2" role="alert"></p>
     </form>
+    <p style="text-align:center"><a href="#" id="toLogin">J’ai déjà mon code à 4 chiffres</a></p>
   </div></section>`;
   bindTop();
   const f1 = document.getElementById('f1'), f2 = document.getElementById('f2');
   let email = '';
+  document.getElementById('toLogin').onclick = e => { e.preventDefault(); pageConnexion(next); };
   f1.onsubmit = async e => {
     e.preventDefault(); email = document.getElementById('em').value.trim().toLowerCase();
     const b = f1.querySelector('button'); b.disabled = true; b.textContent = 'Envoi…';
@@ -236,12 +283,64 @@ function pageConnexion(next) {
     const token = document.getElementById('cd').value.replace(/\D/g, '');
     const { error } = await sb.auth.verifyOtp({ email, token, type: 'email' });
     if (error) { document.getElementById('e2').textContent = 'Code incorrect ou expiré. Réessayez.'; return; }
-    await refresh(); location.hash = next; route();
+    await refresh(); pageCreerCode(next);
   };
 }
 
+function pageCreerCode(next) {
+  app.innerHTML = topbar() + `
+  <section class="hero"><div class="narrow"><p class="eyebrow">Recommander un bien</p><h1>Votre code personnel</h1><p>Choisissez un code à 4 chiffres. Il vous servira à chaque connexion.</p></div></section>
+  <section class="band"><div class="narrow stack">
+    <form id="fc" class="card stack">
+      ${pinInput('c1', 'Code à 4 chiffres')}
+      ${pinInput('c2', 'Répétez le code')}
+      <button class="btn full" type="submit">Enregistrer mon code</button>
+      <p class="err" id="ec" role="alert"></p>
+    </form>
+  </div></section>`;
+  bindTop();
+  document.getElementById('c1').focus();
+  document.getElementById('fc').onsubmit = async e => {
+    e.preventDefault();
+    const a = document.getElementById('c1').value.trim(), b2 = document.getElementById('c2').value.trim(), ec = document.getElementById('ec');
+    if (!pinOk(a)) { ec.textContent = 'Le code doit contenir exactement 4 chiffres.'; return; }
+    if (a !== b2) { ec.textContent = 'Les deux codes ne sont pas identiques.'; document.getElementById('c2').value = ''; return; }
+    const btn = e.target.querySelector('button'); btn.disabled = true; btn.textContent = 'Enregistrement…';
+    const { error } = await sb.auth.updateUser({ password: pinPwd(S.session.user.email, a), data: { pin_set: true } });
+    btn.disabled = false; btn.textContent = 'Enregistrer mon code';
+    if (error) { ec.textContent = 'Enregistrement impossible : ' + error.message; return; }
+    setUnlocked(); await refresh(); location.hash = next; route();
+  };
+}
+
+function pageVerrou(next) {
+  const email = S.session.user.email;
+  app.innerHTML = topbar() + `
+  <section class="hero"><div class="narrow"><p class="eyebrow">Recommander un bien</p><h1>Bonjour${S.profile?.prenom ? ' ' + esc(S.profile.prenom) : ''}</h1><p>Entrez votre code à 4 chiffres.</p></div></section>
+  <section class="band"><div class="narrow stack">
+    <form id="fv" class="card stack">
+      ${pinInput('v1', 'Votre code')}
+      <button class="btn full" type="submit">Entrer</button>
+      <p class="err" id="ev" role="alert"></p>
+    </form>
+    <p class="muted" style="text-align:center">${esc(email)} · <a href="#" id="notme">Ce n’est pas vous ?</a> · <a href="#" id="forgot">Code oublié</a></p>
+  </div></section>`;
+  bindTop();
+  document.getElementById('v1').focus();
+  document.getElementById('fv').onsubmit = async e => {
+    e.preventDefault();
+    const pin = document.getElementById('v1').value.trim(), ev = document.getElementById('ev');
+    if (!pinOk(pin)) { ev.textContent = 'Le code doit contenir 4 chiffres.'; return; }
+    const { error } = await sb.auth.signInWithPassword({ email, password: pinPwd(email, pin) });
+    if (error) { ev.textContent = 'Code incorrect.'; document.getElementById('v1').value = ''; return; }
+    setUnlocked(); await refresh(); location.hash = next; route();
+  };
+  document.getElementById('notme').onclick = async e => { e.preventDefault(); await sb.auth.signOut(); try { sessionStorage.clear(); } catch {} S.session = null; pageConnexion(next); };
+  document.getElementById('forgot').onclick = e => { e.preventDefault(); pageOtp(next, email); };
+}
+
 function pageRecommander() {
-  if (!S.session) return pageConnexion('#recommander');
+  if (gate('#recommander')) return;
   const p = S.profile || {}; const dr = loadDraft();
   app.innerHTML = topbar() + `
   <section class="hero"><div class="narrow"><p class="eyebrow">Recommander un bien</p><h1>Votre recommandation</h1></div></section>
@@ -283,7 +382,7 @@ function pageRecommander() {
 }
 
 async function pageEspace() {
-  if (!S.session) return pageConnexion('#espace');
+  if (gate('#espace')) return;
   const { data: refs, error } = await sb.from('referrals').select('*').eq('apporteur_id', S.session.user.id).order('created_at', { ascending: false });
   const { data: evs } = await sb.from('referral_events').select('*').order('at', { ascending: true });
   const byRef = {}; (evs || []).forEach(e => (byRef[e.referral_id] ||= []).push(e));
@@ -310,7 +409,7 @@ async function pageEspace() {
 }
 
 async function pageConvention(id) {
-  if (!S.session) return pageConnexion('#convention/' + id);
+  if (gate('#convention/' + id)) return;
   const { data: r, error } = await sb.from('referrals').select('*').eq('id', id).maybeSingle();
   if (error || !r) { app.innerHTML = topbar() + '<p class="narrow err" style="padding:40px 20px">Convention introuvable.</p>'; bindTop(); return; }
   let ap = S.profile;
@@ -344,7 +443,7 @@ async function pageConvention(id) {
 }
 
 async function pageAdmin() {
-  if (!S.session) return pageConnexion('#admin');
+  if (gate('#admin')) return;
   if (!privOk()) { location.hash = '#accueil'; return pageAccueil(); }
   if (!S.admin) { app.innerHTML = topbar() + '<p class="narrow err" style="padding:40px 20px">Connectez-vous avec l’adresse de David DOL.</p>'; bindTop(); return; }
   const [{ data: refs }, { data: adm }, { data: profs }, { data: evs }] = await Promise.all([
