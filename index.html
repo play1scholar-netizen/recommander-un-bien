@@ -55,7 +55,13 @@ input,select{min-height:48px}
 .pill{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:var(--r);background:var(--warm);border:1px solid var(--bd)}
 .pill.g{background:#EAF3EE;border-color:#B9D6C5;color:var(--ok)}.pill.r{background:#F8ECED;border-color:#E3BCC0;color:var(--err)}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px}
-.kpi p{margin:0}.kpi .v{font-family:"Barlow Semi Condensed",Inter,sans-serif;font-weight:700;font-size:32px}
+.kpi{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:4px;min-height:110px;padding:16px}.kpi p{margin:0;max-width:none}.kpi .v{font-family:"Barlow Semi Condensed",Inter,sans-serif;font-weight:700;font-size:34px;line-height:1}
+.corner{position:fixed;width:26px;height:26px;background:var(--gold);z-index:50;border:0;padding:0;cursor:default}
+.corner.tl{top:0;left:0;clip-path:polygon(0 0,100% 0,0 100%);cursor:pointer}.corner.tr{top:0;right:0;clip-path:polygon(0 0,100% 0,100% 100%)}
+.corner.bl{bottom:0;left:0;clip-path:polygon(0 0,0 100%,100% 100%)}.corner.br{bottom:0;right:0;clip-path:polygon(100% 0,100% 100%,0 100%)}
+.modal{position:fixed;inset:0;background:rgba(37,37,38,.6);display:grid;place-items:center;z-index:60;padding:20px}.modal .card{width:100%;max-width:360px}
+.spam{font-size:20px;font-weight:700;line-height:1.35;color:var(--err);background:#FFF4D6;border:2px solid var(--gold);border-radius:var(--r);padding:14px 16px;margin:0;text-align:center}
+.trash{background:none;border:1px solid var(--bd);border-radius:var(--r);cursor:pointer;font-size:16px;padding:4px 8px}.trash:hover{border-color:var(--err);background:#F8ECED}
 .filters{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
 .filters button{min-height:40px;padding:0 14px;border-radius:var(--r);border:1px solid var(--bd);background:#fff;font:600 14px Inter,sans-serif;cursor:pointer;color:var(--ink)}
 .filters button[aria-pressed=true]{background:var(--gold);border-color:var(--gold)}
@@ -84,6 +90,7 @@ footer a{color:#fff}
 </style>
 </head>
 <body>
+<button class="corner tl" id="ctl" aria-label="Accès"></button><span class="corner tr" aria-hidden="true"></span><span class="corner bl" aria-hidden="true"></span><span class="corner br" aria-hidden="true"></span>
 <div id="app"><p class="narrow" style="padding:40px 20px">Chargement…</p></div>
 <footer><div class="wrap">
 <p style="margin:0 0 6px"><strong style="color:#fff">David DOL · Entreprise individuelle</strong> · agent commercial en immobilier, indépendant · SIRET <span data-cfg="siret"></span> · RSAC <span data-cfg="rsac"></span></p>
@@ -123,7 +130,7 @@ const saveDraft = o => { try { localStorage.setItem(DRAFT, JSON.stringify(o)); }
 const clearDraft = () => { try { localStorage.removeItem(DRAFT); } catch {} };
 
 const MENTIONS = `
-<p><strong>Finalité.</strong> Toutes les recommandations sont destinées à aboutir à un mandat de vente classique, signé par l’intermédiaire de David DOL.</p>`;
+<p><strong>Finalité.</strong> Toutes les recommandations sont destinées à aboutir à un mandat de vente classique, signé par l’intermédiaire de David DOL, de l’agence Century 21 Aristide Briand ou d’un autre agent de cette agence à Carpentras.</p>`;
 
 async function refresh() {
   const { data: { session } } = await sb.auth.getSession();
@@ -138,10 +145,32 @@ async function refresh() {
   }
 }
 
+async function notify(referral_id, kind) { try { await sb.functions.invoke('notify', { body: { referral_id, kind } }); } catch (e) { console.warn('notify', e); } }
+const bienLabel = r => (r.proprietaire_nom ? r.proprietaire_nom + ' – ' : '') + r.commune;
+const CODE_H = '31cc9650f3dd1bca7fdcd1f40a4cd1a77f7a82f0d333be132fec3502ec9d1515';
+async function sha(t) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
+const privOk = () => { try { return sessionStorage.getItem('priv') === '1'; } catch { return false; } };
+function askCode() {
+  if (document.querySelector('.modal')) return;
+  const m = document.createElement('div'); m.className = 'modal';
+  m.innerHTML = '<form class="card stack"><label for="pc0">Code</label><input id="pc0" type="password" inputmode="decimal" autocomplete="off"><button class="btn full" type="submit">Entrer</button><button class="btn out full" type="button" id="pcx">Fermer</button><p class="err" id="pce"></p></form>';
+  document.body.appendChild(m);
+  const inp = m.querySelector('input'); inp.focus();
+  m.querySelector('#pcx').onclick = () => m.remove();
+  m.onclick = e => { if (e.target === m) m.remove(); };
+  m.querySelector('form').onsubmit = async e => {
+    e.preventDefault();
+    if (await sha(inp.value.replace(/\D/g, '')) !== CODE_H) { m.querySelector('#pce').textContent = 'Code incorrect.'; inp.value = ''; return; }
+    try { sessionStorage.setItem('priv', '1'); } catch {}
+    m.remove(); location.hash = '#admin'; route();
+  };
+}
+document.getElementById('ctl').onclick = askCode;
+
 function topbar() {
   if (!S.session) return '';
   return `<div class="topbar"><div class="wrap"><a href="#accueil">Recommander un bien</a>
-  <span style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">${S.admin ? '<a href="#admin">Espace privé</a>' : ''}<a href="#espace">Mon espace</a><button id="logout">Se déconnecter</button></span></div></div>`;
+  <span style="display:flex;gap:16px;align-items:center;flex-wrap:wrap"><a href="#espace">Mon espace</a><button id="logout">Se déconnecter</button></span></div></div>`;
 }
 function bindTop() { const b = document.getElementById('logout'); if (b) b.onclick = async () => { await sb.auth.signOut(); location.hash = '#accueil'; route(); }; }
 
@@ -180,7 +209,8 @@ function pageConnexion(next) {
       <p class="err" id="e1" role="alert"></p>
     </form>
     <form id="f2" class="card stack" hidden>
-      <p>Un code a été envoyé à <strong id="emlbl"></strong>. <strong>Pensez à regarder dans les indésirables (spam).</strong></p>
+      <p class="spam">⚠️ Regardez bien dans vos SPAMS / courriers INDÉSIRABLES : le code y arrive souvent !</p>
+      <p>Un code à 6 chiffres a été envoyé à <strong id="emlbl"></strong>.</p>
       <div><label for="cd">Code reçu par e-mail</label><input id="cd" class="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required></div>
       <button class="btn full" type="submit">Valider</button>
       <button class="btn out full" type="button" id="back">Changer d’e-mail</button>
@@ -242,9 +272,9 @@ function pageRecommander() {
     const prof = { id: S.session.user.id, email: S.session.user.email, prenom: val('pr'), nom: val('no'), telephone: val('te') || null, adresse: val('ad') || null };
     const { error: e1 } = await sb.from('profiles').upsert(prof);
     if (e1) { er.textContent = 'Erreur : ' + e1.message; b.disabled = false; b.textContent = 'Transmettre mon information'; return; }
-    const { data, error } = await sb.from('referrals').insert({ apporteur_id: S.session.user.id, proprietaire_nom: val('pn') || null, proprietaire_contact: val('pc'), commune: val('co'), adresse: val('ba') || null, description: val('de') || null }).select('ref, created_at').single();
+    const { data, error } = await sb.from('referrals').insert({ apporteur_id: S.session.user.id, proprietaire_nom: val('pn') || null, proprietaire_contact: val('pc'), commune: val('co'), adresse: val('ba') || null, description: val('de') || null }).select('id, ref, created_at').single();
     if (error) { er.textContent = 'Erreur : ' + error.message; b.disabled = false; b.textContent = 'Transmettre mon information'; return; }
-    clearDraft(); await refresh();
+    clearDraft(); notify(data.id, 'recue'); await refresh();
     app.querySelector('.band .narrow').innerHTML = `<div class="ok stack"><p style="margin:0"><strong>Information reçue</strong></p>
       <p style="margin:0">Référence <strong>${esc(data.ref)}</strong>, reçue le ${esc(dt(data.created_at))}. Votre convention d’apport est prête : acceptez-la depuis votre espace.</p>
       <a class="btn full" href="#espace">Voir mon espace</a></div>`;
@@ -262,10 +292,10 @@ async function pageEspace() {
   <section class="hero"><div class="narrow"><p class="eyebrow">Mon espace apporteur</p><h1>Bonjour ${esc(nom)}</h1><p>Vos recommandations et leur avancement</p></div></section>
   <section class="band soft"><div class="narrow stack">
     ${error ? `<p class="err">${esc(error.message)}</p>` : ''}
-    ${gagne.filter(r => r.paiement === 'a_organiser').map(r => `<div class="ok"><p><strong>Bonne nouvelle !</strong></p><p>La vente a été conclue grâce à votre recommandation ${esc(r.ref)}. Votre récompense de ${CFG.prime} € vous est acquise. Je vous contacterai prochainement pour organiser votre virement.</p><a class="btn full" href="tel:+33680101955">Me contacter · ${CFG.tel}</a></div>`).join('')}
+    ${gagne.filter(r => r.paiement === 'a_organiser').map(r => `<div class="ok"><p><strong>Bravo, grâce à vous, nous avons fait une vente !</strong></p><p>${esc((S.profile?.prenom || '') + ' ' + (S.profile?.nom || ''))}, apporteur d’affaires, est grandement remercié par David DOL et son agence pour la vente ${esc(bienLabel(r))} (réf. ${esc(r.ref)}). Votre prime de ${CFG.prime} € vous est acquise.</p><p>En vous remerciant de votre collaboration, David DOL va vous contacter pour le règlement de votre prime.</p><a class="btn full" href="tel:+33680101955">Me contacter · ${CFG.tel}</a></div>`).join('')}
     ${(refs || []).length ? '' : '<div class="card"><p style="margin:0">Aucune recommandation pour l’instant.</p></div>'}
     ${(refs || []).map(r => `<article class="card stack" style="gap:8px">
-      <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><h3 style="margin:0">${esc(r.commune)}</h3><span class="muted">${esc(r.ref)}</span></div>
+      <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><h3 style="margin:0">${esc(bienLabel(r))}</h3><span class="muted">${esc(r.ref)}</span></div>
       <p class="muted" style="margin:0">Transmise le ${esc(d(r.created_at))} · valable jusqu’au ${esc(d(r.valid_until))}</p>
       <p style="margin:0"><strong>Vente :</strong> ${esc(ST[r.statut])}</p>
       <p style="margin:0"><strong>Prime :</strong> ${esc(PA[r.paiement])}${r.paiement_date ? ' le ' + esc(d(r.paiement_date)) : ''}</p>
@@ -287,10 +317,9 @@ async function pageConvention(id) {
   const mine = r.apporteur_id === S.session.user.id;
   app.innerHTML = topbar() + `
   <div class="narrow" style="padding-top:20px"><div class="actions" style="justify-content:flex-start">
-    <a class="btn out sm" href="${S.admin && !mine ? '#admin' : '#espace'}">← Retour</a>
+    <a class="btn out sm" href="${S.admin && !mine && privOk() ? '#admin' : '#espace'}">← Retour</a>
     <button class="btn out sm" id="pr">Imprimer / PDF</button>
     ${mine && !r.conv_accepte_le ? '<button class="btn sm" id="acc">J’accepte la convention</button>' : ''}
-    ${S.admin && r.conv_accepte_le && !r.conv_signe_ei_le ? '<button class="btn sm" id="sig">Signer pour David DOL</button>' : ''}
   </div><p class="err" id="ce"></p></div>
   <div class="conv">
     <div class="head"><div><p style="margin:0;font-weight:700;font-size:15px">David DOL — entrepreneur individuel</p>
@@ -298,7 +327,7 @@ async function pageConvention(id) {
       <p class="muted" style="margin:0;text-align:right;white-space:nowrap;font-size:12px">Réf. ${esc(r.ref)}<br>${esc(d(r.created_at))}<br>Conditions ${esc(r.conditions_version)}</p></div>
     <h1>CONVENTION D’APPORT D’AFFAIRES OCCASIONNEL</h1>
     <p>Entre <strong>David DOL, entreprise individuelle</strong>, agent commercial en immobilier indépendant, ci-après « l’entreprise », et <strong>${esc((ap?.prenom || '') + ' ' + (ap?.nom || ''))}</strong>, ${esc(ap?.adresse || '[adresse]')}, ${esc(ap?.email || '')}, ci-après « l’apporteur ».</p>
-    <p><strong>Objet.</strong> L’apporteur transmet ponctuellement une information ou réalise une simple mise en relation concernant un bien situé à ${esc(r.commune)} (réf. ${esc(r.ref)}). Il ne dispose d’aucun mandat pour négocier, estimer, faire visiter, recueillir des fonds, signer ou engager l’entreprise ou l’agence.</p>
+    <p><strong>Objet.</strong> L’apporteur transmet ponctuellement une information ou réalise une simple mise en relation concernant le bien ${esc(bienLabel(r))} (réf. ${esc(r.ref)}). Il ne dispose d’aucun mandat pour négocier, estimer, faire visiter, recueillir des fonds, signer ou engager l’entreprise ou l’agence.</p>
     ${MENTIONS}
     <p><strong>Acceptation.</strong> L’entreprise reste libre de donner suite ou non à la recommandation et peut la refuser sans avoir à se justifier.</p>
     <p><strong>Antériorité.</strong> Si le même bien a déjà été recommandé par un autre apporteur, seul le premier apport, horodaté, est retenu ; l’apporteur en est informé avec la date de ce premier apport.</p>
@@ -307,17 +336,17 @@ async function pageConvention(id) {
     <p><strong>Données personnelles.</strong> Les données sont utilisées pour le suivi de la recommandation et de la prime. Droit d’accès, de rectification et de suppression : ${esc(CFG.email)}.</p>
     <div class="sig"><div><p style="font-weight:600;margin:0 0 6px">L’apporteur</p><p class="muted" style="margin:0">${r.conv_accepte_le ? 'Acceptée en ligne le ' + esc(dt(r.conv_accepte_le)) : 'Non encore acceptée'}</p></div>
       <div><p style="font-weight:600;margin:0 0 6px">David DOL</p><p class="muted" style="margin:0">${r.conv_signe_ei_le ? 'Signée en ligne le ' + esc(dt(r.conv_signe_ei_le)) : 'Non encore signée'}</p></div></div>
-    <p class="legal" style="margin-top:20px;border-top:1px solid var(--lt);padding-top:10px">La somme perçue doit être déclarée au titre de l’année de son encaissement. Pour une mise en relation véritablement occasionnelle, elle relève en principe des revenus non commerciaux non professionnels (déclaration 2042-C-PRO). Vérifiez votre situation auprès de l’administration fiscale.</p>
+    <p class="legal" style="margin-top:20px;border-top:1px solid var(--lt);padding-top:10px">La somme perçue doit être déclarée au titre de l’année de son encaissement. Pour une mise en relation occasionnelle, elle relève des revenus non commerciaux non professionnels, régime déclaratif spécial (micro-BNC, abattement forfaitaire de 34 %) : déclaration 2042-C-PRO, case 5KU (déclarant 1), 5LU (déclarant 2) ou 5MU (personne à charge). Vérifiez votre situation auprès de l’administration fiscale.</p>
   </div>`;
   bindTop();
   document.getElementById('pr').onclick = () => window.print();
   const acc = document.getElementById('acc'); if (acc) acc.onclick = async () => { const { error } = await sb.rpc('accept_convention', { p_id: id }); if (error) document.getElementById('ce').textContent = error.message; else pageConvention(id); };
-  const sig = document.getElementById('sig'); if (sig) sig.onclick = async () => { const { error } = await sb.rpc('admin_sign_convention', { p_id: id }); if (error) document.getElementById('ce').textContent = error.message; else pageConvention(id); };
 }
 
 async function pageAdmin() {
   if (!S.session) return pageConnexion('#admin');
-  if (!S.admin) { app.innerHTML = topbar() + '<p class="narrow err" style="padding:40px 20px">Accès réservé.</p>'; bindTop(); return; }
+  if (!privOk()) { location.hash = '#accueil'; return pageAccueil(); }
+  if (!S.admin) { app.innerHTML = topbar() + '<p class="narrow err" style="padding:40px 20px">Connectez-vous avec l’adresse de David DOL.</p>'; bindTop(); return; }
   const [{ data: refs }, { data: adm }, { data: profs }, { data: evs }] = await Promise.all([
     sb.from('referrals').select('*').order('created_at', { ascending: false }),
     sb.from('referral_admin').select('*'),
@@ -341,7 +370,7 @@ async function pageAdmin() {
   const list = refs.filter(F[S.filter]);
   const ap = id => { const p = P[id]; return p ? `${p.prenom} ${p.nom}` : ''; };
   app.innerHTML = topbar() + `
-  <section class="hero" style="text-align:left;padding:28px 0"><div class="wrap"><p class="eyebrow">Espace privé · David DOL</p><h1 style="margin:0">Recommandations</h1></div></section>
+  <section class="hero" style="text-align:left;padding:28px 0"><div class="wrap"><p class="eyebrow">David DOL</p><h1 style="margin:0">Recommandations</h1></div></section>
   <section class="band" style="padding-top:24px"><div class="wrap">
     <div class="kpis">
       <div class="card kpi"><p class="muted">Nouvelles</p><p class="v">${k.nouvelles}</p></div>
@@ -352,13 +381,19 @@ async function pageAdmin() {
     </div>
     <div class="filters" role="group" aria-label="Filtres">${[['toutes', 'Toutes'], ['nouvelles', 'Nouvelles'], ['encours', 'En cours'], ['primes', 'Primes à payer'], ['doublons', 'Doublons possibles'], ['closes', 'Closes']].map(([v, l]) => `<button data-f="${v}" aria-pressed="${S.filter === v}">${l}</button>`).join('')}
       <button id="csv" style="margin-left:auto">Export CSV</button></div>
-    <div class="tbl"><table><thead><tr><th>Réf.</th><th>Reçue le</th><th>Apporteur</th><th>Commune</th><th>Statut</th><th>Prime</th><th>Convention</th></tr></thead>
-    <tbody>${list.map(r => `<tr data-id="${esc(r.id)}" class="${S.sel === r.id ? 'sel' : ''}"><td>${esc(r.ref)} ${A[r.id]?.doublon_suspect_de && r.statut !== 'cloturee' ? '<span class="pill r">doublon ?</span>' : ''}</td><td>${esc(d(r.created_at))}</td><td>${esc(ap(r.apporteur_id))}</td><td>${esc(r.commune)}</td><td>${esc(ST[r.statut])}</td><td>${esc(PA[r.paiement])}</td><td>${r.conv_signe_ei_le ? '<span class="pill g">signée</span>' : r.conv_accepte_le ? '<span class="pill">à signer</span>' : '<span class="pill">non acceptée</span>'}</td></tr>`).join('') || '<tr><td colspan="7">Aucune recommandation.</td></tr>'}</tbody></table></div>
+    <div class="tbl"><table><thead><tr><th>Réf.</th><th>Reçue le</th><th>Apporteur</th><th>Bien</th><th>Statut</th><th>Prime</th><th>Convention</th><th></th></tr></thead>
+    <tbody>${list.map(r => `<tr data-id="${esc(r.id)}" class="${S.sel === r.id ? 'sel' : ''}"><td>${esc(r.ref)} ${A[r.id]?.doublon_suspect_de && r.statut !== 'cloturee' ? '<span class="pill r">doublon ?</span>' : ''}</td><td>${esc(d(r.created_at))}</td><td>${esc(ap(r.apporteur_id))}</td><td>${esc(bienLabel(r))}</td><td>${esc(ST[r.statut])}</td><td>${esc(PA[r.paiement])}</td><td>${r.conv_signe_ei_le ? '<span class="pill g">signée</span>' : r.conv_accepte_le ? '<span class="pill">à signer</span>' : '<span class="pill">non acceptée</span>'}</td><td><button class="trash" data-del="${esc(r.id)}" title="Supprimer" aria-label="Supprimer ${esc(r.ref)}">🗑</button></td></tr>`).join('') || '<tr><td colspan="8">Aucune recommandation.</td></tr>'}</tbody></table></div>
     <div id="det" class="detail"></div>
   </div></section>`;
   bindTop();
   app.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { S.filter = b.dataset.f; pageAdmin(); });
   app.querySelectorAll('tbody tr[data-id]').forEach(tr => tr.onclick = () => { S.sel = tr.dataset.id; pageAdmin(); });
+  app.querySelectorAll('[data-del]').forEach(b => b.onclick = async ev => {
+    ev.stopPropagation(); const x = R[b.dataset.del];
+    if (!window.confirm('Supprimer définitivement ' + x.ref + ' (' + bienLabel(x) + ') et sa convention ?')) return;
+    const { error } = await sb.rpc('admin_delete_referral', { p_id: x.id });
+    if (error) alert(error.message); else { if (S.sel === x.id) S.sel = null; pageAdmin(); }
+  });
   document.getElementById('csv').onclick = () => {
     const rows = [['Référence', 'Reçue le', 'Apporteur', 'E-mail apporteur', 'Commune', 'Statut', 'Prime', 'Date virement', 'Réf. virement']]
       .concat(refs.map(r => [r.ref, d(r.created_at), ap(r.apporteur_id), P[r.apporteur_id]?.email || '', r.commune, ST[r.statut], PA[r.paiement], d(r.paiement_date), r.paiement_ref || '']));
@@ -369,7 +404,7 @@ async function pageAdmin() {
   const a = A[r.id] || {}; const p = P[r.apporteur_id] || {}; const orig = a.doublon_suspect_de && R[a.doublon_suspect_de];
   const det = document.getElementById('det');
   det.innerHTML = `<div class="grid2">
-    <div class="card stack" style="gap:10px"><h2 style="margin:0">${esc(r.ref)} · ${esc(r.commune)}</h2>
+    <div class="card stack" style="gap:10px"><h2 style="margin:0">${esc(r.ref)} · ${esc(bienLabel(r))}</h2>
       <p style="margin:0"><strong>Propriétaire :</strong> ${esc(r.proprietaire_nom || '—')} · ${esc(r.proprietaire_contact)}</p>
       <p style="margin:0"><strong>Adresse :</strong> ${esc(r.adresse || '—')}</p>
       <p style="margin:0"><strong>Description :</strong> ${esc(r.description || '—')}</p>
@@ -381,24 +416,25 @@ async function pageAdmin() {
     </div>
     <div class="card stack" style="gap:12px">
       <div><label for="st">Statut de la vente</label><select id="st" ${r.statut === 'cloturee' ? 'disabled' : ''}>${['recue', 'etude', 'mandat', 'compromis', 'acte', 'cloturee'].map(s => `<option value="${s}" ${r.statut === s ? 'selected' : ''} ${s === 'cloturee' ? 'disabled' : ''}>${ST[s]}</option>`).join('')}</select>
-        <p class="help">Passer à « Acte authentique signé » rend la prime acquise et affiche « Bonne nouvelle ! » à l’apporteur.</p></div>
+        <p class="help">Chaque changement envoie un e-mail à l’apporteur. « Acte authentique signé » rend la prime acquise et affiche le message de remerciement.</p></div>
       ${r.statut !== 'cloturee' && r.paiement === 'non_acquis' ? `<div><label for="mo">Refuser la recommandation (motif visible par l’apporteur)</label><input id="mo" placeholder="Recommandation non retenue."><button class="btn out sm" data-a="refuse" style="margin-top:8px">Refuser et clôturer</button></div>` : ''}
       ${r.statut === 'cloturee' ? `<p class="notice" style="margin:0">Close : ${esc(r.motif_public || '')}</p>` : ''}
       <div><p style="margin:0 0 6px"><strong>Prime :</strong> ${esc(PA[r.paiement])}${r.paiement_date ? ' le ' + esc(d(r.paiement_date)) : ''}${r.paiement_ref ? ' · ' + esc(r.paiement_ref) : ''}</p>
         ${r.paiement === 'a_organiser' ? '<button class="btn out sm" data-a="encours">Virement en cours</button> ' : ''}
         ${['a_organiser', 'en_cours'].includes(r.paiement) ? `<div class="actions" style="justify-content:flex-start;margin-top:8px"><input id="vd" type="date" style="max-width:180px" value="${new Date().toISOString().slice(0, 10)}"><input id="vr" placeholder="Réf. interne (facultatif)" style="max-width:220px"><button class="btn sm" data-a="paye">Virement effectué</button></div>` : ''}</div>
-      <p style="margin:0"><a href="#convention/${esc(r.id)}">Voir la convention</a> · ${r.conv_signe_ei_le ? 'signée' : r.conv_accepte_le ? 'acceptée par l’apporteur, à signer' : 'pas encore acceptée'}</p>
+      <div><p style="margin:0 0 6px"><a href="#convention/${esc(r.id)}">Voir la convention</a> · ${r.conv_signe_ei_le ? 'signée par les deux parties le ' + esc(dt(r.conv_signe_ei_le)) : r.conv_accepte_le ? 'acceptée par l’apporteur le ' + esc(dt(r.conv_accepte_le)) + ', à contre-signer' : 'pas encore acceptée par l’apporteur'}</p>${r.conv_accepte_le && !r.conv_signe_ei_le ? '<button class="btn sm" data-a="sign">Contre-signer la convention</button>' : ''}</div>
       <details><summary>Historique</summary><ul class="timeline">${(E[r.id] || []).map(e => `<li>${esc(dt(e.at))} · ${esc(e.label)}${e.admin_only ? ' (interne)' : ''}</li>`).join('')}</ul></details>
       <p class="err" id="ae"></p>
     </div></div>`;
-  const run = async (fn, args) => { const { error } = await sb.rpc(fn, args); if (error) document.getElementById('ae').textContent = error.message; else pageAdmin(); };
-  const st = document.getElementById('st'); if (st) st.onchange = () => run('admin_set_statut', { p_id: r.id, p_statut: st.value });
+  const run = async (fn, args, kind) => { const { error } = await sb.rpc(fn, args); if (error) { document.getElementById('ae').textContent = error.message; return; } if (kind) await notify(r.id, kind); pageAdmin(); };
+  const st = document.getElementById('st'); if (st) st.onchange = () => run('admin_set_statut', { p_id: r.id, p_statut: st.value }, st.value);
   det.querySelectorAll('[data-a]').forEach(b => b.onclick = () => {
     const x = b.dataset.a;
-    if (x === 'dup') run('admin_close_duplicate', { p_id: r.id });
+    if (x === 'sign') run('admin_sign_convention', { p_id: r.id });
+    if (x === 'dup') run('admin_close_duplicate', { p_id: r.id }, 'cloturee');
     if (x === 'notdup') run('admin_not_duplicate', { p_id: r.id });
     if (x === 'notes') run('admin_set_notes', { p_id: r.id, p_notes: document.getElementById('nt').value });
-    if (x === 'refuse') run('admin_refuse', { p_id: r.id, p_motif: document.getElementById('mo').value });
+    if (x === 'refuse') run('admin_refuse', { p_id: r.id, p_motif: document.getElementById('mo').value }, 'cloturee');
     if (x === 'encours') run('admin_set_payment', { p_id: r.id, p_etape: 'en_cours' });
     if (x === 'paye') run('admin_set_payment', { p_id: r.id, p_etape: 'effectue', p_date: document.getElementById('vd').value || null, p_ref: document.getElementById('vr').value || null });
   });
