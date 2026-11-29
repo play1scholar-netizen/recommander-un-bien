@@ -398,7 +398,7 @@ async function pageAdmin() {
     const btn = document.getElementById('csv'); btn.textContent = 'Préparation…';
     try {
       const { jsPDF } = await import('https://cdn.jsdelivr.net/npm/jspdf@2.5.1/+esm');
-      const autoTable = (await import('https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/+esm')).default;
+      const atm = await import('https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/+esm'); const autoTable = typeof atm.default === 'function' ? atm.default : atm.default.default;
       const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
       doc.setFontSize(14); doc.text('Recommandations · David DOL', 14, 15);
       doc.setFontSize(9); doc.text('Édité le ' + new Date().toLocaleDateString('fr-FR'), 14, 21);
