@@ -65,8 +65,9 @@ input,select{min-height:48px}
 .filters{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
 .filters button{min-height:40px;padding:0 14px;border-radius:var(--r);border:1px solid var(--bd);background:#fff;font:600 14px Inter,sans-serif;cursor:pointer;color:var(--ink)}
 .filters button[aria-pressed=true]{background:var(--gold);border-color:var(--gold)}
-.tbl{overflow-x:auto;border:1px solid var(--bd);border-radius:var(--r)}
-table{border-collapse:collapse;width:100%;min-width:860px;font-size:14px}
+.tbl{border:1px solid var(--bd);border-radius:var(--r)}
+@media(max-width:720px){.tbl table,.tbl tbody,.tbl tr,.tbl td{display:block;width:100%}.tbl thead{display:none}.tbl tr{border-bottom:1px solid var(--bd);padding:8px 0}.tbl td{border:0;padding:3px 12px}.tbl td[data-l]::before{content:attr(data-l) " : ";font-weight:600;color:var(--t2)}.tbl td.del{text-align:right}}
+table{border-collapse:collapse;width:100%;font-size:14px}
 th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--lt);vertical-align:top}
 th{background:var(--ink);color:#fff;font-weight:600}
 tr.sel td{background:#EFE9DA}
@@ -329,10 +330,9 @@ async function pageConvention(id) {
     <p>Entre <strong>David DOL, entreprise individuelle</strong>, agent commercial en immobilier indépendant, ci-après « l’entreprise », et <strong>${esc((ap?.prenom || '') + ' ' + (ap?.nom || ''))}</strong>, ${esc(ap?.adresse || '[adresse]')}, ${esc(ap?.email || '')}, ci-après « l’apporteur ».</p>
     <p><strong>Objet.</strong> L’apporteur transmet ponctuellement une information ou réalise une simple mise en relation concernant le bien ${esc(bienLabel(r))} (réf. ${esc(r.ref)}). Il ne dispose d’aucun mandat pour négocier, estimer, faire visiter, recueillir des fonds, signer ou engager l’entreprise ou l’agence.</p>
     ${MENTIONS}
-    <p><strong>Acceptation.</strong> L’entreprise reste libre de donner suite ou non à la recommandation et peut la refuser sans avoir à se justifier.</p>
-    <p><strong>Antériorité.</strong> Si le même bien a déjà été recommandé par un autre apporteur, seul le premier apport, horodaté, est retenu ; l’apporteur en est informé avec la date de ce premier apport.</p>
+    <p><strong>Antériorité.</strong> L’entreprise reste libre de donner suite ou non à la recommandation. Si le même bien a déjà été recommandé par un autre apporteur, seul le premier apport, horodaté, est retenu ; l’apporteur en est informé avec la date de ce premier apport.</p>
     <p><strong>Durée.</strong> La recommandation est valable 12 mois à compter de sa transmission, soit jusqu’au ${esc(d(r.valid_until))}.</p>
-    <p><strong>Rémunération.</strong> Une somme forfaitaire de ${CFG.prime} € est due si la recommandation, acceptée et non antérieurement signalée, conduit pendant cette durée à la signature d’un mandat de vente obtenu par David DOL, puis à la vente effective du bien sous ce mandat, constatée par la signature de l’acte authentique. Aucune somme n’est due du seul fait de transmettre une information. Le paiement intervient par virement dans les 30 jours suivant la signature de l’acte ; l’entreprise contacte l’apporteur pour l’organiser.</p>
+    <p><strong>Rémunération.</strong> Une somme forfaitaire de ${CFG.prime} € <strong>est due par l’entreprise individuelle David DOL</strong> si la recommandation, acceptée et non antérieurement signalée, conduit pendant cette durée à la signature d’un mandat de vente obtenu par David DOL, puis à la vente effective du bien sous ce mandat, constatée par la signature de l’acte authentique. Aucune somme n’est due du seul fait de transmettre une information. Le paiement intervient par virement dans les 30 jours suivant la signature de l’acte ; l’entreprise contacte l’apporteur pour l’organiser.</p>
     <p><strong>Données personnelles.</strong> Les données sont utilisées pour le suivi de la recommandation et de la prime. Droit d’accès, de rectification et de suppression : ${esc(CFG.email)}.</p>
     <div class="sig"><div><p style="font-weight:600;margin:0 0 6px">L’apporteur</p><p class="muted" style="margin:0">${r.conv_accepte_le ? 'Acceptée en ligne le ' + esc(dt(r.conv_accepte_le)) : 'Non encore acceptée'}</p></div>
       <div><p style="font-weight:600;margin:0 0 6px">David DOL</p><p class="muted" style="margin:0">${r.conv_signe_ei_le ? 'Signée en ligne le ' + esc(dt(r.conv_signe_ei_le)) : 'Non encore signée'}</p></div></div>
@@ -380,9 +380,9 @@ async function pageAdmin() {
       <div class="card kpi"><p class="muted">Primes versées ${y}</p><p class="v">${k.verse} €</p></div>
     </div>
     <div class="filters" role="group" aria-label="Filtres">${[['toutes', 'Toutes'], ['nouvelles', 'Nouvelles'], ['encours', 'En cours'], ['primes', 'Primes à payer'], ['doublons', 'Doublons possibles'], ['closes', 'Closes']].map(([v, l]) => `<button data-f="${v}" aria-pressed="${S.filter === v}">${l}</button>`).join('')}
-      <button id="csv" style="margin-left:auto">Export CSV</button></div>
-    <div class="tbl"><table><thead><tr><th>Réf.</th><th>Reçue le</th><th>Apporteur</th><th>Bien</th><th>Statut</th><th>Prime</th><th>Convention</th><th></th></tr></thead>
-    <tbody>${list.map(r => `<tr data-id="${esc(r.id)}" class="${S.sel === r.id ? 'sel' : ''}"><td>${esc(r.ref)} ${A[r.id]?.doublon_suspect_de && r.statut !== 'cloturee' ? '<span class="pill r">doublon ?</span>' : ''}</td><td>${esc(d(r.created_at))}</td><td>${esc(ap(r.apporteur_id))}</td><td>${esc(bienLabel(r))}</td><td>${esc(ST[r.statut])}</td><td>${esc(PA[r.paiement])}</td><td>${r.conv_signe_ei_le ? '<span class="pill g">signée</span>' : r.conv_accepte_le ? '<span class="pill">à signer</span>' : '<span class="pill">non acceptée</span>'}</td><td><button class="trash" data-del="${esc(r.id)}" title="Supprimer" aria-label="Supprimer ${esc(r.ref)}">🗑</button></td></tr>`).join('') || '<tr><td colspan="8">Aucune recommandation.</td></tr>'}</tbody></table></div>
+      <button id="csv" style="margin-left:auto">Export PDF</button></div>
+    <div class="tbl"><table><thead><tr><th>Reçue le</th><th>Apporteur</th><th>Bien</th><th>Prime</th><th>Convention</th><th></th></tr></thead>
+    <tbody>${list.map(r => `<tr data-id="${esc(r.id)}" class="${S.sel === r.id ? 'sel' : ''}"><td data-l="Reçue le">${esc(d(r.created_at))}</td><td data-l="Apporteur">${esc(ap(r.apporteur_id))}</td><td data-l="Bien">${esc(bienLabel(r))} ${A[r.id]?.doublon_suspect_de && r.statut !== 'cloturee' ? '<span class="pill r">doublon ?</span>' : ''}</td><td data-l="Prime">${esc(PA[r.paiement])}</td><td data-l="Convention">${r.conv_signe_ei_le ? '<span class="pill g">signée</span>' : r.conv_accepte_le ? '<span class="pill">à signer</span>' : '<span class="pill">non acceptée</span>'}</td><td class="del"><button class="trash" data-del="${esc(r.id)}" title="Supprimer" aria-label="Supprimer ${esc(bienLabel(r))}">🗑</button></td></tr>`).join('') || '<tr><td colspan="6">Aucune recommandation.</td></tr>'}</tbody></table></div>
     <div id="det" class="detail"></div>
   </div></section>`;
   bindTop();
@@ -390,15 +390,24 @@ async function pageAdmin() {
   app.querySelectorAll('tbody tr[data-id]').forEach(tr => tr.onclick = () => { S.sel = tr.dataset.id; pageAdmin(); });
   app.querySelectorAll('[data-del]').forEach(b => b.onclick = async ev => {
     ev.stopPropagation(); const x = R[b.dataset.del];
-    if (!window.confirm('Supprimer définitivement ' + x.ref + ' (' + bienLabel(x) + ') et sa convention ?')) return;
+    if (!window.confirm('Supprimer définitivement « ' + bienLabel(x) + ' » et sa convention ?')) return;
     const { error } = await sb.rpc('admin_delete_referral', { p_id: x.id });
     if (error) alert(error.message); else { if (S.sel === x.id) S.sel = null; pageAdmin(); }
   });
-  document.getElementById('csv').onclick = () => {
-    const rows = [['Référence', 'Reçue le', 'Apporteur', 'E-mail apporteur', 'Commune', 'Statut', 'Prime', 'Date virement', 'Réf. virement']]
-      .concat(refs.map(r => [r.ref, d(r.created_at), ap(r.apporteur_id), P[r.apporteur_id]?.email || '', r.commune, ST[r.statut], PA[r.paiement], d(r.paiement_date), r.paiement_ref || '']));
-    const csv = '﻿' + rows.map(l => l.map(c => '"' + String(c).replace(/"/g, '""') + '"').join(';')).join('\n');
-    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = 'recommandations-' + new Date().toISOString().slice(0, 10) + '.csv'; a.click();
+  document.getElementById('csv').onclick = async () => {
+    const btn = document.getElementById('csv'); btn.textContent = 'Préparation…';
+    try {
+      const { jsPDF } = await import('https://cdn.jsdelivr.net/npm/jspdf@2.5.1/+esm');
+      const autoTable = (await import('https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/+esm')).default;
+      const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+      doc.setFontSize(14); doc.text('Recommandations · David DOL', 14, 15);
+      doc.setFontSize(9); doc.text('Édité le ' + new Date().toLocaleDateString('fr-FR'), 14, 21);
+      autoTable(doc, { startY: 26, styles: { fontSize: 8, cellPadding: 2 }, headStyles: { fillColor: [37, 37, 38], textColor: [255, 255, 255] }, alternateRowStyles: { fillColor: [246, 245, 242] },
+        head: [['Reçue le', 'Apporteur', 'E-mail apporteur', 'Bien', 'Statut', 'Prime', 'Virement', 'Convention']],
+        body: refs.map(r => [d(r.created_at), ap(r.apporteur_id), P[r.apporteur_id]?.email || '', bienLabel(r), ST[r.statut], PA[r.paiement], d(r.paiement_date), r.conv_signe_ei_le ? 'signée' : r.conv_accepte_le ? 'à contre-signer' : 'non acceptée']) });
+      doc.save('recommandations-' + new Date().toISOString().slice(0, 10) + '.pdf');
+    } catch (e) { alert('Export impossible : ' + e.message); }
+    btn.textContent = 'Export PDF';
   };
   const r = S.sel && R[S.sel]; if (!r) return;
   const a = A[r.id] || {}; const p = P[r.apporteur_id] || {}; const orig = a.doublon_suspect_de && R[a.doublon_suspect_de];
