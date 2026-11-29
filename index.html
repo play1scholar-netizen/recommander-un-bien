@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recommander un bien · David DOL</title>
+<meta name="description" content="Recommandez un bien à vendre à David DOL, conseiller immobilier Century 21 Aristide Briand à Carpentras, et recevez 200 € si la vente se conclut.">
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Barlow+Semi+Condensed:wght@700&display=swap">
+<style>
+/* Charte web immobilière (claude/charte-web-immobiliere.md) : or #BEAF87, anthracite #252526, Inter + Barlow, boutons rayon 4 px. */
+:root{--gold:#BEAF87;--goldh:#CFC19E;--ink:#252526;--warm:#F6F5F2;--t2:#57585A;--bd:#D4D4D5;--lt:#E6E7E8;--link:#756445;--err:#A52D36;--ok:#276749;--focus:#514393;--r:4px}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;font:16px/1.6 Inter,Arial,system-ui,sans-serif;color:var(--ink);background:#fff;overflow-x:clip}
+a{color:var(--link);text-underline-offset:4px}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+h1,h2,h3{margin:0 0 12px;line-height:1.2;letter-spacing:-.01em;text-wrap:balance}
+h1{font-size:clamp(28px,6vw,44px);font-weight:700}h2{font-size:clamp(22px,4vw,30px);font-weight:600}h3{font-size:19px;font-weight:600}
+p{margin:0 0 12px;max-width:70ch}
+.wrap{max-width:1200px;margin:auto;padding-inline:24px}
+.narrow{max-width:640px;margin:auto;padding-inline:20px}
+.hero{background:var(--ink);color:#fff;padding:48px 0 40px;text-align:center}
+.hero p{margin-inline:auto;color:var(--lt)}
+.eyebrow{font-size:13px;font-weight:600;color:var(--link);margin:0 0 10px}
+.hero .eyebrow{color:var(--gold)}
+.big{font-family:"Barlow Semi Condensed",Inter,sans-serif;font-weight:700;font-size:clamp(44px,10vw,64px);line-height:1;color:var(--gold);margin:8px 0}
+.band{padding:40px 0}.soft{background:var(--warm)}
+.promo{background:var(--gold);color:var(--ink);text-align:center;padding:14px 16px;font-weight:600}
+.actions{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:20px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:12px 22px;border-radius:var(--r);border:1px solid var(--gold);background:var(--gold);color:var(--ink);font:600 15px Inter,sans-serif;text-decoration:none;cursor:pointer}
+.btn:hover{background:var(--goldh)}
+.btn.out{background:#fff;border-color:var(--ink)}.btn.out:hover{background:var(--warm)}
+.btn.dark{background:var(--ink);border-color:var(--ink);color:#fff}
+.btn.sm{min-height:40px;padding:8px 14px;font-size:14px}
+.btn:disabled{background:var(--lt);border-color:var(--lt);color:var(--t2);cursor:not-allowed}
+.full{width:100%}
+.steps{display:grid;gap:14px;margin:16px 0;padding:0;list-style:none}
+.steps li{display:flex;gap:12px;align-items:flex-start}
+.num{flex:none;width:30px;height:30px;border-radius:var(--r);background:var(--warm);border:1px solid var(--bd);display:grid;place-items:center;font-weight:700;color:var(--link)}
+.card{background:#fff;border:1px solid var(--bd);border-radius:var(--r);padding:20px}
+.stack{display:grid;gap:16px}
+label{display:block;font-size:14px;font-weight:600;margin:0 0 6px}
+input,textarea,select{width:100%;font:16px Inter,sans-serif;color:var(--ink);border:1px solid #808285;border-radius:var(--r);padding:11px 12px;background:#fff}
+input,select{min-height:48px}
+.help{font-size:13px;color:var(--t2);margin-top:6px}
+.muted{color:var(--t2);font-size:14px}
+.notice{border-left:3px solid var(--link);background:var(--warm);padding:12px 14px;font-size:14px;border-radius:0 var(--r) var(--r) 0}
+.ok{border:1px solid var(--ok);border-radius:var(--r);padding:16px;background:#fff}.ok strong{color:var(--ok)}
+.err{color:var(--err);font-size:14px;font-weight:600}
+.topbar{background:var(--ink);color:#fff}
+.topbar .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;min-height:56px}
+.topbar a{color:var(--gold);font-weight:600;text-decoration:none;font-size:14px}
+.topbar button{background:none;border:0;color:#fff;font:600 14px Inter,sans-serif;cursor:pointer;text-decoration:underline}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:var(--r);background:var(--warm);border:1px solid var(--bd)}
+.pill.g{background:#EAF3EE;border-color:#B9D6C5;color:var(--ok)}.pill.r{background:#F8ECED;border-color:#E3BCC0;color:var(--err)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px}
+.kpi p{margin:0}.kpi .v{font-family:"Barlow Semi Condensed",Inter,sans-serif;font-weight:700;font-size:32px}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
+.filters button{min-height:40px;padding:0 14px;border-radius:var(--r);border:1px solid var(--bd);background:#fff;font:600 14px Inter,sans-serif;cursor:pointer;color:var(--ink)}
+.filters button[aria-pressed=true]{background:var(--gold);border-color:var(--gold)}
+.tbl{overflow-x:auto;border:1px solid var(--bd);border-radius:var(--r)}
+table{border-collapse:collapse;width:100%;min-width:860px;font-size:14px}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--lt);vertical-align:top}
+th{background:var(--ink);color:#fff;font-weight:600}
+tr.sel td{background:#EFE9DA}
+tbody tr{cursor:pointer}tbody tr:hover td{background:var(--warm)}
+.detail{margin-top:20px}
+.grid2{display:grid;gap:16px}
+@media(min-width:900px){.grid2{grid-template-columns:1fr 1fr}}
+.timeline{list-style:none;padding:0;margin:0;font-size:14px}.timeline li{padding:6px 0;border-bottom:1px solid var(--lt)}
+.legal{font-size:12px;color:var(--t2);line-height:1.5}
+footer{background:var(--ink);color:var(--lt);font-size:13px;padding:24px 0;margin-top:40px}
+footer a{color:#fff}
+.code{letter-spacing:.3em;font-size:24px;text-align:center;font-weight:700}
+/* Convention A4 */
+.conv{max-width:794px;margin:24px auto;background:#fff;border:1px solid var(--bd);padding:48px 56px;font-size:13px;line-height:1.55}
+.conv h1{font-size:19px;text-align:center;margin:18px 0}
+.conv .head{display:flex;justify-content:space-between;gap:16px;border-bottom:2px solid var(--gold);padding-bottom:12px}
+.conv p{max-width:none;margin:0 0 10px}
+.sig{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:16px}.sig>div{border:1px solid var(--bd);border-radius:var(--r);padding:12px;min-height:100px}
+@media print{body *{visibility:hidden}.conv,.conv *{visibility:visible}.conv{position:absolute;inset:0 auto auto 0;border:0;margin:0;padding:24px 32px;max-width:none}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div id="app"><p class="narrow" style="padding:40px 20px">Chargement…</p></div>
+<footer><div class="wrap">
+<p style="margin:0 0 6px"><strong style="color:#fff">David DOL</strong> · agent commercial indépendant, mandataire de Century 21 Aristide Briand (EURL Hervé Pierre Immobilier, 200 place Aristide Briand, 84200 Carpentras) · carte professionnelle CPI 8401 2017 000 023 147 · RSAC <span data-cfg="rsac"></span></p>
+<p style="margin:0"><a href="#conditions">Conditions et confidentialité</a> · 06 80 10 19 55</p>
+</div></footer>
+
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm';
+
+// ===== Réglages (à compléter) =====
+const CFG = {
+  url: 'https://zoyrrjgunkaugokgwxdv.supabase.co',
+  key: 'sb_publishable_2swTKreWYMKDjED_IOLrfg_I91IWWPD',
+  siret: '[SIRET à compléter]',
+  rsac: '[en cours d’immatriculation]',
+  adresse: '[adresse professionnelle à compléter]',
+  email: 'dol_david@yahoo.fr',
+  tel: '06 80 10 19 55',
+  prime: 200,
+  conditions: 'v1-2026-11-29'
+};
+document.querySelectorAll('[data-cfg]').forEach(e => e.textContent = CFG[e.dataset.cfg]);
+
+const sb = createClient(CFG.url, CFG.key, { auth: { persistSession: true, autoRefreshToken: true } });
+const app = document.getElementById('app');
+const S = { session: null, profile: null, admin: false, refs: [], filter: 'toutes', sel: null };
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const d = v => v ? new Date(v).toLocaleDateString('fr-FR', { timeZone: 'Europe/Paris' }) : '';
+const dt = v => v ? new Date(v).toLocaleString('fr-FR', { timeZone: 'Europe/Paris', dateStyle: 'short', timeStyle: 'short' }) : '';
+const ST = { recue: 'Information reçue', etude: 'Affaire en cours de traitement', mandat: 'Mandat signé', compromis: 'Compromis signé', acte: 'Acte authentique signé', cloturee: 'Affaire close' };
+const PA = { non_acquis: 'non acquise', a_organiser: 'acquise · virement à organiser', en_cours: 'virement en cours', effectue: 'virement effectué' };
+const DRAFT = 'apporteur-brouillon';
+const loadDraft = () => { try { return JSON.parse(localStorage.getItem(DRAFT) || '{}'); } catch { return {}; } };
+const saveDraft = o => { try { localStorage.setItem(DRAFT, JSON.stringify(o)); } catch {} };
+const clearDraft = () => { try { localStorage.removeItem(DRAFT); } catch {} };
+
+const MENTIONS = `
+<p><strong>Propriété des contacts.</strong> Les coordonnées du propriétaire et les informations sur le bien sont transmises à l’agence Century 21 Aristide Briand (EURL Hervé Pierre Immobilier), à laquelle elles appartiennent. La base de données de David DOL ne sert qu’au suivi des recommandations et des primes.</p>
+<p><strong>Prime à la seule charge de David DOL.</strong> La prime est due et payée par David DOL, agent commercial indépendant, à ses seuls frais. L’agence Century 21 Aristide Briand n’est pas partie à cette convention et ne doit aucune somme à l’apporteur.</p>
+<p><strong>Finalité.</strong> Toutes les recommandations sont destinées à aboutir à un mandat confié à l’agence Century 21 Aristide Briand.</p>`;
+
+async function refresh() {
+  const { data: { session } } = await sb.auth.getSession();
+  S.session = session;
+  S.profile = null; S.admin = false;
+  if (session) {
+    const [{ data: prof }, { data: adm }] = await Promise.all([
+      sb.from('profiles').select('*').eq('id', session.user.id).maybeSingle(),
+      sb.rpc('is_admin')
+    ]);
+    S.profile = prof; S.admin = !!adm;
+  }
+}
+
+function topbar() {
+  if (!S.session) return '';
+  return `<div class="topbar"><div class="wrap"><a href="#accueil">Recommander un bien</a>
+  <span style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">${S.admin ? '<a href="#admin">Espace privé</a>' : ''}<a href="#espace">Mon espace</a><button id="logout">Se déconnecter</button></span></div></div>`;
+}
+function bindTop() { const b = document.getElementById('logout'); if (b) b.onclick = async () => { await sb.auth.signOut(); location.hash = '#accueil'; route(); }; }
+
+// ===== Pages =====
+function pageAccueil() {
+  app.innerHTML = topbar() + `
+  <section class="hero"><div class="narrow">
+    <p class="eyebrow">Century 21 Aristide Briand · Carpentras</p>
+    <h1>Recommander un bien</h1>
+    <p>Vous connaissez quelqu’un qui souhaite vendre son bien immobilier ?</p>
+    <p class="big">${CFG.prime} €</p>
+    <p>pour vous si la vente se concrétise grâce à votre recommandation</p>
+    <div class="actions"><a class="btn" href="#recommander">Recommander un bien</a><a class="btn out" href="#espace">Mon espace apporteur</a></div>
+  </div></section>
+  <div class="promo">Recommandation valable 12 mois · prime versée sous 30 jours après l’acte</div>
+  <section class="band"><div class="narrow">
+    <h2>Comment ça marche</h2>
+    <ol class="steps">
+      <li><span class="num">1</span><span>Vous transmettez les coordonnées du propriétaire, avec son accord.</span></li>
+      <li><span class="num">2</span><span>David DOL le contacte, estime le bien et l’accompagne jusqu’à la vente, avec l’agence Century 21 Aristide Briand.</span></li>
+      <li><span class="num">3</span><span>À la signature de l’acte chez le notaire, vos ${CFG.prime} € vous sont acquis et versés par virement sous 30 jours.</span></li>
+    </ol>
+    <p class="muted">Une recommandation peut être refusée. Si le bien a déjà été recommandé, le premier apporteur est retenu. <a href="#conditions">Conditions et confidentialité</a></p>
+  </div></section>`;
+  bindTop();
+}
+
+function pageConnexion(next) {
+  const dr = loadDraft();
+  app.innerHTML = topbar() + `
+  <section class="hero"><div class="narrow"><p class="eyebrow">Recommander un bien</p><h1>Connexion</h1><p>Indiquez votre e-mail : vous recevez un code à 6 chiffres. Pas de mot de passe.</p></div></section>
+  <section class="band"><div class="narrow stack">
+    <form id="f1" class="card stack">
+      <div><label for="em">Votre e-mail</label><input id="em" type="email" autocomplete="email" required value="${esc(dr.email || '')}"></div>
+      <button class="btn full" type="submit">Recevoir mon code</button>
+      <p class="err" id="e1" role="alert"></p>
+    </form>
+    <form id="f2" class="card stack" hidden>
+      <p>Un code a été envoyé à <strong id="emlbl"></strong>. Pensez à regarder dans les indésirables.</p>
+      <div><label for="cd">Code reçu par e-mail</label><input id="cd" class="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required></div>
+      <button class="btn full" type="submit">Valider</button>
+      <button class="btn out full" type="button" id="back">Changer d’e-mail</button>
+      <p class="err" id="e2" role="alert"></p>
+    </form>
+  </div></section>`;
+  bindTop();
+  const f1 = document.getElementById('f1'), f2 = document.getElementById('f2');
+  let email = '';
+  f1.onsubmit = async e => {
+    e.preventDefault(); email = document.getElementById('em').value.trim().toLowerCase();
+    const b = f1.querySelector('button'); b.disabled = true; b.textContent = 'Envoi…';
+    const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: true } });
+    b.disabled = false; b.textContent = 'Recevoir mon code';
+    if (error) { document.getElementById('e1').textContent = 'Envoi impossible : ' + error.message; return; }
+    saveDraft({ ...loadDraft(), email });
+    document.getElementById('emlbl').textContent = email; f1.hidden = true; f2.hidden = false; document.getElementById('cd').focus();
+  };
+  document.getElementById('back').onclick = () => { f2.hidden = true; f1.hidden = false; };
+  f2.onsubmit = async e => {
+    e.preventDefault();
+    const token = document.getElementById('cd').value.replace(/\D/g, '');
+    const { error } = await sb.auth.verifyOtp({ email, token, type: 'email' });
+    if (error) { document.getElementById('e2').textContent = 'Code incorrect ou expiré. Réessayez.'; return; }
+    await refresh(); location.hash = next; route();
+  };
+}
+
+function pageRecommander() {
+  if (!S.session) return pageConnexion('#recommander');
+  const p = S.profile || {}; const dr = loadDraft();
+  app.innerHTML = topbar() + `
+  <section class="hero"><div class="narrow"><p class="eyebrow">Recommander un bien</p><h1>Votre recommandation</h1></div></section>
+  <section class="band"><div class="narrow">
+  <form id="fr" class="stack">
+    <h2>Vous</h2>
+    <div><label for="pr">Prénom</label><input id="pr" required autocomplete="given-name" value="${esc(p.prenom || dr.prenom || '')}"></div>
+    <div><label for="no">Nom</label><input id="no" required autocomplete="family-name" value="${esc(p.nom || dr.nom || '')}"></div>
+    <div><label for="te">Téléphone (facultatif)</label><input id="te" type="tel" autocomplete="tel" value="${esc(p.telephone || dr.telephone || '')}"></div>
+    <div><label for="ad">Adresse postale (pour la convention)</label><input id="ad" autocomplete="street-address" value="${esc(p.adresse || dr.adresse || '')}"></div>
+    <h2 style="margin-top:12px;padding-top:16px;border-top:1px solid var(--lt)">Le bien et son propriétaire</h2>
+    <div><label for="pn">Nom et prénom du propriétaire (si connus)</label><input id="pn" value="${esc(dr.pn || '')}"></div>
+    <div><label for="pc">Téléphone ou e-mail du propriétaire</label><input id="pc" required value="${esc(dr.pc || '')}"></div>
+    <div><label for="co">Commune</label><input id="co" required value="${esc(dr.co || '')}"></div>
+    <div><label for="ba">Adresse du bien (facultatif)</label><input id="ba" value="${esc(dr.ba || '')}"></div>
+    <div><label for="de">Quelques mots sur le bien</label><textarea id="de" rows="4">${esc(dr.de || '')}</textarea></div>
+    <div class="notice">Ne transmettez que des coordonnées que le propriétaire accepte de voir communiquées. ${MENTIONS.replace(/<\/?p>/g, ' ')}</div>
+    <button class="btn full" type="submit">Transmettre mon information</button>
+    <p class="err" id="er" role="alert"></p>
+  </form></div></section>`;
+  bindTop();
+  const f = document.getElementById('fr');
+  const val = id => document.getElementById(id).value.trim();
+  f.oninput = () => saveDraft({ email: S.session.user.email, prenom: val('pr'), nom: val('no'), telephone: val('te'), adresse: val('ad'), pn: val('pn'), pc: val('pc'), co: val('co'), ba: val('ba'), de: val('de') });
+  f.onsubmit = async e => {
+    e.preventDefault();
+    const b = f.querySelector('button[type=submit]'); b.disabled = true; b.textContent = 'Transmission…';
+    const er = document.getElementById('er'); er.textContent = '';
+    const prof = { id: S.session.user.id, email: S.session.user.email, prenom: val('pr'), nom: val('no'), telephone: val('te') || null, adresse: val('ad') || null };
+    const { error: e1 } = await sb.from('profiles').upsert(prof);
+    if (e1) { er.textContent = 'Erreur : ' + e1.message; b.disabled = false; b.textContent = 'Transmettre mon information'; return; }
+    const { data, error } = await sb.from('referrals').insert({ apporteur_id: S.session.user.id, proprietaire_nom: val('pn') || null, proprietaire_contact: val('pc'), commune: val('co'), adresse: val('ba') || null, description: val('de') || null }).select('ref, created_at').single();
+    if (error) { er.textContent = 'Erreur : ' + error.message; b.disabled = false; b.textContent = 'Transmettre mon information'; return; }
+    clearDraft(); await refresh();
+    app.querySelector('.band .narrow').innerHTML = `<div class="ok stack"><p style="margin:0"><strong>Information reçue</strong></p>
+      <p style="margin:0">Référence <strong>${esc(data.ref)}</strong>, reçue le ${esc(dt(data.created_at))}. Votre convention d’apport est prête : acceptez-la depuis votre espace.</p>
+      <a class="btn full" href="#espace">Voir mon espace</a></div>`;
+  };
+}
+
+async function pageEspace() {
+  if (!S.session) return pageConnexion('#espace');
+  const { data: refs, error } = await sb.from('referrals').select('*').eq('apporteur_id', S.session.user.id).order('created_at', { ascending: false });
+  const { data: evs } = await sb.from('referral_events').select('*').order('at', { ascending: true });
+  const byRef = {}; (evs || []).forEach(e => (byRef[e.referral_id] ||= []).push(e));
+  const nom = S.profile?.prenom || '';
+  const gagne = (refs || []).filter(r => r.paiement !== 'non_acquis');
+  app.innerHTML = topbar() + `
+  <section class="hero"><div class="narrow"><p class="eyebrow">Mon espace apporteur</p><h1>Bonjour ${esc(nom)}</h1><p>Vos recommandations et leur avancement</p></div></section>
+  <section class="band soft"><div class="narrow stack">
+    ${error ? `<p class="err">${esc(error.message)}</p>` : ''}
+    ${gagne.filter(r => r.paiement === 'a_organiser').map(r => `<div class="ok"><p><strong>Bonne nouvelle !</strong></p><p>La vente a été conclue grâce à votre recommandation ${esc(r.ref)}. Votre récompense de ${CFG.prime} € vous est acquise. Je vous contacterai prochainement pour organiser votre virement.</p><a class="btn full" href="tel:+33680101955">Me contacter · ${CFG.tel}</a></div>`).join('')}
+    ${(refs || []).length ? '' : '<div class="card"><p style="margin:0">Aucune recommandation pour l’instant.</p></div>'}
+    ${(refs || []).map(r => `<article class="card stack" style="gap:8px">
+      <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><h3 style="margin:0">${esc(r.commune)}</h3><span class="muted">${esc(r.ref)}</span></div>
+      <p class="muted" style="margin:0">Transmise le ${esc(d(r.created_at))} · valable jusqu’au ${esc(d(r.valid_until))}</p>
+      <p style="margin:0"><strong>Vente :</strong> ${esc(ST[r.statut])}</p>
+      <p style="margin:0"><strong>Prime :</strong> ${esc(PA[r.paiement])}${r.paiement_date ? ' le ' + esc(d(r.paiement_date)) : ''}</p>
+      ${r.motif_public ? `<p class="notice" style="margin:0">${esc(r.motif_public)}</p>` : ''}
+      <p style="margin:0"><strong>Convention :</strong> ${r.conv_signe_ei_le ? 'signée par les deux parties' : r.conv_accepte_le ? 'acceptée, en attente de signature de David DOL' : 'à accepter'} · <a href="#convention/${esc(r.id)}">Voir la convention</a></p>
+      <details><summary class="muted">Historique</summary><ul class="timeline">${(byRef[r.id] || []).map(e => `<li>${esc(dt(e.at))} · ${esc(e.label)}</li>`).join('')}</ul></details>
+    </article>`).join('')}
+    <a class="btn dark full" href="#recommander">Recommander un autre bien</a>
+  </div></section>`;
+  bindTop();
+}
+
+async function pageConvention(id) {
+  if (!S.session) return pageConnexion('#convention/' + id);
+  const { data: r, error } = await sb.from('referrals').select('*').eq('id', id).maybeSingle();
+  if (error || !r) { app.innerHTML = topbar() + '<p class="narrow err" style="padding:40px 20px">Convention introuvable.</p>'; bindTop(); return; }
+  let ap = S.profile;
+  if (S.admin && r.apporteur_id !== S.session.user.id) { const { data } = await sb.from('profiles').select('*').eq('id', r.apporteur_id).maybeSingle(); ap = data; }
+  const mine = r.apporteur_id === S.session.user.id;
+  app.innerHTML = topbar() + `
+  <div class="narrow" style="padding-top:20px"><div class="actions" style="justify-content:flex-start">
+    <a class="btn out sm" href="${S.admin && !mine ? '#admin' : '#espace'}">← Retour</a>
+    <button class="btn out sm" id="pr">Imprimer / PDF</button>
+    ${mine && !r.conv_accepte_le ? '<button class="btn sm" id="acc">J’accepte la convention</button>' : ''}
+    ${S.admin && r.conv_accepte_le && !r.conv_signe_ei_le ? '<button class="btn sm" id="sig">Signer pour David DOL</button>' : ''}
+  </div><p class="err" id="ce"></p></div>
+  <div class="conv">
+    <div class="head"><div><p style="margin:0;font-weight:700;font-size:15px">David DOL — entrepreneur individuel</p>
+      <p class="muted" style="margin:0;font-size:12px">Agent commercial indépendant · SIRET ${esc(CFG.siret)} · RSAC ${esc(CFG.rsac)}<br>${esc(CFG.adresse)} · ${esc(CFG.email)} · ${esc(CFG.tel)}<br>Mandataire de Century 21 Aristide Briand (EURL Hervé Pierre Immobilier, 200 place Aristide Briand, 84200 Carpentras), carte professionnelle CPI 8401 2017 000 023 147</p></div>
+      <p class="muted" style="margin:0;text-align:right;white-space:nowrap;font-size:12px">Réf. ${esc(r.ref)}<br>${esc(d(r.created_at))}<br>Conditions ${esc(r.conditions_version)}</p></div>
+    <h1>CONVENTION D’APPORT D’AFFAIRES OCCASIONNEL</h1>
+    <p>Entre <strong>David DOL</strong>, agent commercial indépendant, ci-après « l’entreprise », et <strong>${esc((ap?.prenom || '') + ' ' + (ap?.nom || ''))}</strong>, ${esc(ap?.adresse || '[adresse]')}, ${esc(ap?.email || '')}, ci-après « l’apporteur ».</p>
+    <p><strong>Objet.</strong> L’apporteur transmet ponctuellement une information ou réalise une simple mise en relation concernant un bien situé à ${esc(r.commune)} (réf. ${esc(r.ref)}). Il ne dispose d’aucun mandat pour négocier, estimer, faire visiter, recueillir des fonds, signer ou engager l’entreprise ou l’agence.</p>
+    ${MENTIONS}
+    <p><strong>Acceptation.</strong> L’entreprise reste libre de donner suite ou non à la recommandation et peut la refuser sans avoir à se justifier.</p>
+    <p><strong>Antériorité.</strong> Si le même bien a déjà été recommandé par un autre apporteur, seul le premier apport, horodaté, est retenu ; l’apporteur en est informé avec la date de ce premier apport.</p>
+    <p><strong>Durée.</strong> La recommandation est valable 12 mois à compter de sa transmission, soit jusqu’au ${esc(d(r.valid_until))}.</p>
+    <p><strong>Rémunération.</strong> Une somme forfaitaire de ${CFG.prime} € est due si la recommandation, acceptée et non antérieurement signalée, conduit pendant cette durée à la vente effective du bien par l’intermédiaire de l’agence Century 21 Aristide Briand, constatée par la signature de l’acte authentique. Aucune somme n’est due du seul fait de transmettre une information. Le paiement intervient par virement dans les 30 jours suivant la signature de l’acte ; l’entreprise contacte l’apporteur pour l’organiser.</p>
+    <p><strong>Données personnelles.</strong> Les données sont utilisées pour le suivi de la recommandation et de la prime. Droit d’accès, de rectification et de suppression : ${esc(CFG.email)}.</p>
+    <div class="sig"><div><p style="font-weight:600;margin:0 0 6px">L’apporteur</p><p class="muted" style="margin:0">${r.conv_accepte_le ? 'Acceptée en ligne le ' + esc(dt(r.conv_accepte_le)) : 'Non encore acceptée'}</p></div>
+      <div><p style="font-weight:600;margin:0 0 6px">David DOL</p><p class="muted" style="margin:0">${r.conv_signe_ei_le ? 'Signée en ligne le ' + esc(dt(r.conv_signe_ei_le)) : 'Non encore signée'}</p></div></div>
+    <p class="legal" style="margin-top:20px;border-top:1px solid var(--lt);padding-top:10px">La somme perçue doit être déclarée au titre de l’année de son encaissement. Pour une mise en relation véritablement occasionnelle, elle relève en principe des revenus non commerciaux non professionnels (déclaration 2042-C-PRO). Vérifiez votre situation auprès de l’administration fiscale.</p>
+  </div>`;
+  bindTop();
+  document.getElementById('pr').onclick = () => window.print();
+  const acc = document.getElementById('acc'); if (acc) acc.onclick = async () => { const { error } = await sb.rpc('accept_convention', { p_id: id }); if (error) document.getElementById('ce').textContent = error.message; else pageConvention(id); };
+  const sig = document.getElementById('sig'); if (sig) sig.onclick = async () => { const { error } = await sb.rpc('admin_sign_convention', { p_id: id }); if (error) document.getElementById('ce').textContent = error.message; else pageConvention(id); };
+}
+
+async function pageAdmin() {
+  if (!S.session) return pageConnexion('#admin');
+  if (!S.admin) { app.innerHTML = topbar() + '<p class="narrow err" style="padding:40px 20px">Accès réservé.</p>'; bindTop(); return; }
+  const [{ data: refs }, { data: adm }, { data: profs }, { data: evs }] = await Promise.all([
+    sb.from('referrals').select('*').order('created_at', { ascending: false }),
+    sb.from('referral_admin').select('*'),
+    sb.from('profiles').select('*'),
+    sb.from('referral_events').select('*').order('at', { ascending: true })
+  ]);
+  const A = Object.fromEntries((adm || []).map(a => [a.referral_id, a]));
+  const P = Object.fromEntries((profs || []).map(p => [p.id, p]));
+  const R = Object.fromEntries((refs || []).map(r => [r.id, r]));
+  const E = {}; (evs || []).forEach(e => (E[e.referral_id] ||= []).push(e));
+  const y = new Date().getFullYear();
+  const yr = r => new Date(r.created_at).getFullYear() === y;
+  const k = {
+    nouvelles: refs.filter(r => r.statut === 'recue').length,
+    encours: refs.filter(r => ['etude', 'mandat', 'compromis'].includes(r.statut)).length,
+    ventes: refs.filter(r => r.statut === 'acte' && yr(r)).length,
+    apayer: refs.filter(r => ['a_organiser', 'en_cours'].includes(r.paiement)).length * CFG.prime,
+    verse: refs.filter(r => r.paiement === 'effectue' && r.paiement_date && new Date(r.paiement_date).getFullYear() === y).length * CFG.prime
+  };
+  const F = { toutes: () => true, nouvelles: r => r.statut === 'recue', encours: r => ['etude', 'mandat', 'compromis'].includes(r.statut), primes: r => ['a_organiser', 'en_cours'].includes(r.paiement), doublons: r => A[r.id]?.doublon_suspect_de && r.statut !== 'cloturee', closes: r => r.statut === 'cloturee' };
+  const list = refs.filter(F[S.filter]);
+  const ap = id => { const p = P[id]; return p ? `${p.prenom} ${p.nom}` : ''; };
+  app.innerHTML = topbar() + `
+  <section class="hero" style="text-align:left;padding:28px 0"><div class="wrap"><p class="eyebrow">Espace privé · David DOL</p><h1 style="margin:0">Recommandations</h1></div></section>
+  <section class="band" style="padding-top:24px"><div class="wrap">
+    <div class="kpis">
+      <div class="card kpi"><p class="muted">Nouvelles</p><p class="v">${k.nouvelles}</p></div>
+      <div class="card kpi"><p class="muted">En cours</p><p class="v">${k.encours}</p></div>
+      <div class="card kpi"><p class="muted">Ventes conclues ${y}</p><p class="v">${k.ventes}</p></div>
+      <div class="card kpi"><p class="muted">Primes à payer</p><p class="v">${k.apayer} €</p></div>
+      <div class="card kpi"><p class="muted">Primes versées ${y}</p><p class="v">${k.verse} €</p></div>
+    </div>
+    <div class="filters" role="group" aria-label="Filtres">${[['toutes', 'Toutes'], ['nouvelles', 'Nouvelles'], ['encours', 'En cours'], ['primes', 'Primes à payer'], ['doublons', 'Doublons possibles'], ['closes', 'Closes']].map(([v, l]) => `<button data-f="${v}" aria-pressed="${S.filter === v}">${l}</button>`).join('')}
+      <button id="csv" style="margin-left:auto">Export CSV</button></div>
+    <div class="tbl"><table><thead><tr><th>Réf.</th><th>Reçue le</th><th>Apporteur</th><th>Commune</th><th>Statut</th><th>Prime</th><th>Convention</th></tr></thead>
+    <tbody>${list.map(r => `<tr data-id="${esc(r.id)}" class="${S.sel === r.id ? 'sel' : ''}"><td>${esc(r.ref)} ${A[r.id]?.doublon_suspect_de && r.statut !== 'cloturee' ? '<span class="pill r">doublon ?</span>' : ''}</td><td>${esc(d(r.created_at))}</td><td>${esc(ap(r.apporteur_id))}</td><td>${esc(r.commune)}</td><td>${esc(ST[r.statut])}</td><td>${esc(PA[r.paiement])}</td><td>${r.conv_signe_ei_le ? '<span class="pill g">signée</span>' : r.conv_accepte_le ? '<span class="pill">à signer</span>' : '<span class="pill">non acceptée</span>'}</td></tr>`).join('') || '<tr><td colspan="7">Aucune recommandation.</td></tr>'}</tbody></table></div>
+    <div id="det" class="detail"></div>
+  </div></section>`;
+  bindTop();
+  app.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { S.filter = b.dataset.f; pageAdmin(); });
+  app.querySelectorAll('tbody tr[data-id]').forEach(tr => tr.onclick = () => { S.sel = tr.dataset.id; pageAdmin(); });
+  document.getElementById('csv').onclick = () => {
+    const rows = [['Référence', 'Reçue le', 'Apporteur', 'E-mail apporteur', 'Commune', 'Statut', 'Prime', 'Date virement', 'Réf. virement']]
+      .concat(refs.map(r => [r.ref, d(r.created_at), ap(r.apporteur_id), P[r.apporteur_id]?.email || '', r.commune, ST[r.statut], PA[r.paiement], d(r.paiement_date), r.paiement_ref || '']));
+    const csv = '﻿' + rows.map(l => l.map(c => '"' + String(c).replace(/"/g, '""') + '"').join(';')).join('\n');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = 'recommandations-' + new Date().toISOString().slice(0, 10) + '.csv'; a.click();
+  };
+  const r = S.sel && R[S.sel]; if (!r) return;
+  const a = A[r.id] || {}; const p = P[r.apporteur_id] || {}; const orig = a.doublon_suspect_de && R[a.doublon_suspect_de];
+  const det = document.getElementById('det');
+  det.innerHTML = `<div class="grid2">
+    <div class="card stack" style="gap:10px"><h2 style="margin:0">${esc(r.ref)} · ${esc(r.commune)}</h2>
+      <p style="margin:0"><strong>Propriétaire :</strong> ${esc(r.proprietaire_nom || '—')} · ${esc(r.proprietaire_contact)}</p>
+      <p style="margin:0"><strong>Adresse :</strong> ${esc(r.adresse || '—')}</p>
+      <p style="margin:0"><strong>Description :</strong> ${esc(r.description || '—')}</p>
+      <p style="margin:0"><strong>Apporteur :</strong> ${esc(p.prenom)} ${esc(p.nom)} · ${esc(p.email)} · ${esc(p.telephone || '')}</p>
+      <p class="muted" style="margin:0">Reçue le ${esc(dt(r.created_at))} · valable jusqu’au ${esc(d(r.valid_until))}</p>
+      ${a.doublon_suspect_de && r.statut !== 'cloturee' ? `<div class="notice"><strong>Doublon possible</strong> avec ${esc(orig ? orig.ref : 'une recommandation')} reçue le ${esc(orig ? d(orig.created_at) : '?')}${orig ? ' (apporteur : ' + esc(ap(orig.apporteur_id)) + ')' : ''}.
+        <div class="actions" style="justify-content:flex-start;margin-top:10px"><button class="btn dark sm" data-a="dup">Clôturer et notifier le doublon</button><button class="btn out sm" data-a="notdup">Ce n’est pas un doublon</button></div></div>` : ''}
+      <div><label for="nt">Notes privées</label><textarea id="nt" rows="3">${esc(a.notes || '')}</textarea><button class="btn out sm" data-a="notes" style="margin-top:8px">Enregistrer les notes</button></div>
+    </div>
+    <div class="card stack" style="gap:12px">
+      <div><label for="st">Statut de la vente</label><select id="st" ${r.statut === 'cloturee' ? 'disabled' : ''}>${['recue', 'etude', 'mandat', 'compromis', 'acte', 'cloturee'].map(s => `<option value="${s}" ${r.statut === s ? 'selected' : ''} ${s === 'cloturee' ? 'disabled' : ''}>${ST[s]}</option>`).join('')}</select>
+        <p class="help">Passer à « Acte authentique signé » rend la prime acquise et affiche « Bonne nouvelle ! » à l’apporteur.</p></div>
+      ${r.statut !== 'cloturee' && r.paiement === 'non_acquis' ? `<div><label for="mo">Refuser la recommandation (motif visible par l’apporteur)</label><input id="mo" placeholder="Recommandation non retenue."><button class="btn out sm" data-a="refuse" style="margin-top:8px">Refuser et clôturer</button></div>` : ''}
+      ${r.statut === 'cloturee' ? `<p class="notice" style="margin:0">Close : ${esc(r.motif_public || '')}</p>` : ''}
+      <div><p style="margin:0 0 6px"><strong>Prime :</strong> ${esc(PA[r.paiement])}${r.paiement_date ? ' le ' + esc(d(r.paiement_date)) : ''}${r.paiement_ref ? ' · ' + esc(r.paiement_ref) : ''}</p>
+        ${r.paiement === 'a_organiser' ? '<button class="btn out sm" data-a="encours">Virement en cours</button> ' : ''}
+        ${['a_organiser', 'en_cours'].includes(r.paiement) ? `<div class="actions" style="justify-content:flex-start;margin-top:8px"><input id="vd" type="date" style="max-width:180px" value="${new Date().toISOString().slice(0, 10)}"><input id="vr" placeholder="Réf. interne (facultatif)" style="max-width:220px"><button class="btn sm" data-a="paye">Virement effectué</button></div>` : ''}</div>
+      <p style="margin:0"><a href="#convention/${esc(r.id)}">Voir la convention</a> · ${r.conv_signe_ei_le ? 'signée' : r.conv_accepte_le ? 'acceptée par l’apporteur, à signer' : 'pas encore acceptée'}</p>
+      <details><summary>Historique</summary><ul class="timeline">${(E[r.id] || []).map(e => `<li>${esc(dt(e.at))} · ${esc(e.label)}${e.admin_only ? ' (interne)' : ''}</li>`).join('')}</ul></details>
+      <p class="err" id="ae"></p>
+    </div></div>`;
+  const run = async (fn, args) => { const { error } = await sb.rpc(fn, args); if (error) document.getElementById('ae').textContent = error.message; else pageAdmin(); };
+  const st = document.getElementById('st'); if (st) st.onchange = () => run('admin_set_statut', { p_id: r.id, p_statut: st.value });
+  det.querySelectorAll('[data-a]').forEach(b => b.onclick = () => {
+    const x = b.dataset.a;
+    if (x === 'dup') run('admin_close_duplicate', { p_id: r.id });
+    if (x === 'notdup') run('admin_not_duplicate', { p_id: r.id });
+    if (x === 'notes') run('admin_set_notes', { p_id: r.id, p_notes: document.getElementById('nt').value });
+    if (x === 'refuse') run('admin_refuse', { p_id: r.id, p_motif: document.getElementById('mo').value });
+    if (x === 'encours') run('admin_set_payment', { p_id: r.id, p_etape: 'en_cours' });
+    if (x === 'paye') run('admin_set_payment', { p_id: r.id, p_etape: 'effectue', p_date: document.getElementById('vd').value || null, p_ref: document.getElementById('vr').value || null });
+  });
+  det.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function pageConditions() {
+  app.innerHTML = topbar() + `<section class="band"><div class="narrow stack">
+    <h1>Conditions et confidentialité</h1>
+    <p><strong>Qui ?</strong> David DOL, agent commercial indépendant (SIRET ${esc(CFG.siret)}, RSAC ${esc(CFG.rsac)}), mandataire de l’agence Century 21 Aristide Briand, EURL Hervé Pierre Immobilier, 200 place Aristide Briand, 84200 Carpentras, carte professionnelle CPI 8401 2017 000 023 147.</p>
+    <p><strong>La prime.</strong> ${CFG.prime} € par recommandation aboutissant à la vente du bien par l’agence, constatée par l’acte authentique, dans les 12 mois suivant la transmission. Virement sous 30 jours après l’acte. Une recommandation peut être refusée. En cas de doublon, le premier apporteur est retenu et le suivant en est informé avec la date du premier apport. Aucune somme n’est due pour la seule transmission d’une information.</p>
+    ${MENTIONS}
+    <p><strong>Rôle de l’apporteur.</strong> Simple mise en relation, à titre occasionnel. L’apporteur ne négocie pas, n’estime pas, ne fait pas visiter et ne reçoit aucun fonds.</p>
+    <p><strong>Données personnelles.</strong> Responsable : David DOL. Données collectées : identité et coordonnées de l’apporteur ; coordonnées du propriétaire transmises avec son accord ; informations sur le bien. Finalité : suivi des recommandations et des primes, transmission à l’agence. Conservation : durée de la recommandation puis obligations comptables. Aucune revente, aucun envoi publicitaire. Hébergement des données : Supabase (Union européenne, Paris). Droits d’accès, de rectification et de suppression : ${esc(CFG.email)}.</p>
+    <p><a class="btn" href="#accueil">Retour</a></p>
+  </div></section>`;
+  bindTop();
+}
+
+async function route() {
+  const h = location.hash || '#accueil';
+  window.scrollTo(0, 0);
+  if (h.startsWith('#convention/')) return pageConvention(h.slice(12));
+  if (h === '#recommander') return pageRecommander();
+  if (h === '#espace') return pageEspace();
+  if (h === '#admin') return pageAdmin();
+  if (h === '#conditions') return pageConditions();
+  return pageAccueil();
+}
+window.addEventListener('hashchange', route);
+sb.auth.onAuthStateChange((ev) => { if (ev === 'SIGNED_OUT') { S.session = null; } });
+await refresh();
+route();
+</script>
+</body>
+</html>
