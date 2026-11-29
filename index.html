@@ -370,7 +370,7 @@ async function pageAdmin() {
   const list = refs.filter(F[S.filter]);
   const ap = id => { const p = P[id]; return p ? `${p.prenom} ${p.nom}` : ''; };
   app.innerHTML = topbar() + `
-  <section class="hero" style="text-align:left;padding:28px 0"><div class="wrap"><p class="eyebrow">David DOL</p><h1 style="margin:0">Recommandations</h1></div></section>
+  <section class="hero" style="text-align:left;padding:28px 0"><div class="wrap"><p class="eyebrow" style="margin-left:0">David DOL</p><h1 style="margin:0">Recommandations</h1></div></section>
   <section class="band" style="padding-top:24px"><div class="wrap">
     <div class="kpis">
       <div class="card kpi"><p class="muted">Nouvelles</p><p class="v">${k.nouvelles}</p></div>
