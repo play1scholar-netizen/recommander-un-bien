@@ -87,16 +87,24 @@ footer a{color:#fff}
 .conv p{max-width:none;margin:0 0 10px}
 .sig{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:16px}.sig>div{border:1px solid var(--bd);border-radius:var(--r);padding:12px;min-height:100px}
 @media print{body *{visibility:hidden}.conv,.conv *{visibility:visible}.conv{position:absolute;inset:0 auto auto 0;border:0;margin:0;padding:24px 32px;max-width:none}}
+/* Menu commun aux deux sites de David DOL (vendeurs | apporteurs) — même bloc dans david-dol-immobilier */
+.sitenav{background:#1b1b1c;border-bottom:1px solid #ffffff1f}
+.sitenav .wrap{display:flex;justify-content:center;gap:4px;min-height:44px;align-items:stretch}
+.sitenav a{display:flex;align-items:center;padding:0 16px;color:#E6E7E8;font-size:14px;font-weight:600;text-decoration:none;border-bottom:3px solid transparent}
+.sitenav a:hover{color:#fff}
+.sitenav a[aria-current="page"]{color:#fff;border-bottom-color:var(--gold)}
+@media(max-width:599px){.sitenav a{padding:0 10px;font-size:13px}}
 [hidden]{display:none!important}
 </style>
 </head>
 <body>
 <button class="corner tl" id="ctl" aria-label="Accès"></button><span class="corner tr" aria-hidden="true"></span><span class="corner bl" aria-hidden="true"></span><span class="corner br" aria-hidden="true"></span>
+<nav class="sitenav" aria-label="Sites de David DOL"><div class="wrap"><a href="https://play1scholar-netizen.github.io/david-dol-immobilier/">Vendre ou estimer</a><a href="./" aria-current="page">Recommander un vendeur</a></div></nav>
 <div id="app"><p class="narrow" style="padding:40px 20px">Chargement…</p></div>
 <footer><div class="wrap">
 <p style="margin:0 0 6px"><strong style="color:#fff">David DOL · Entreprise individuelle</strong> · agent commercial en immobilier, indépendant · SIRET <span data-cfg="siret"></span> · RSAC <span data-cfg="rsac"></span></p>
 <p style="margin:0 0 6px;font-size:12px">Mentions légales : agent commercial habilité par EURL Hervé Pierre Immobilier (Century 21 Aristide Briand, 84200 Carpentras), carte professionnelle CPI 8401 2017 000 023 147. Ce site et les primes relèvent de la seule entreprise de David DOL.</p>
-<p style="margin:0"><a href="#conditions">Conditions et confidentialité</a> · 06 80 10 19 55</p>
+<p style="margin:0"><a href="#conditions">Conditions et confidentialité</a> · <a href="https://play1scholar-netizen.github.io/david-dol-immobilier/">Vendre ou estimer</a> · 06 80 10 19 55</p>
 </div></footer>
 
 <script type="module">
