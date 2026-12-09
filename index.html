@@ -491,8 +491,18 @@ async function pageAdmin() {
     <div class="tbl"><table><thead><tr><th>Reçue le</th><th>Apporteur</th><th>Bien</th><th>Prime</th><th>Convention</th><th></th></tr></thead>
     <tbody>${list.map(r => `<tr data-id="${esc(r.id)}" class="${S.sel === r.id ? 'sel' : ''}"><td data-l="Reçue le">${esc(d(r.created_at))}</td><td data-l="Apporteur">${esc(ap(r.apporteur_id))}</td><td data-l="Bien">${esc(bienLabel(r))} ${A[r.id]?.doublon_suspect_de && r.statut !== 'cloturee' ? '<span class="pill r">doublon ?</span>' : ''}</td><td data-l="Prime">${esc(PA[r.paiement])}</td><td data-l="Convention">${r.conv_signe_ei_le ? '<span class="pill g">signée</span>' : r.conv_accepte_le ? '<span class="pill">à signer</span>' : '<span class="pill">non acceptée</span>'}</td><td class="del"><button class="trash" data-del="${esc(r.id)}" title="Supprimer" aria-label="Supprimer ${esc(bienLabel(r))}">🗑</button></td></tr>`).join('') || '<tr><td colspan="6">Aucune recommandation.</td></tr>'}</tbody></table></div>
     <div id="det" class="detail"></div>
+    <details id="calc" class="card" style="margin-top:28px;padding:16px 18px"><summary style="cursor:pointer;font-weight:600">Calculateur budget acquéreur · ouvertures <span id="calc-n" class="muted"></span></summary><div id="calc-b" class="muted" style="margin-top:12px">Chargement…</div></details>
   </div></section>`;
   bindTop();
+  sb.rpc('admin_calc_opens').then(({ data, error }) => {
+    const n = document.getElementById('calc-n'), bx = document.getElementById('calc-b'); if (!n || !bx) return;
+    if (error) { bx.textContent = 'Compteur indisponible.'; return; }
+    const o = data || [], now = Date.now(), since = h => o.filter(x => now - new Date(x.at).getTime() < h * 3600e3).length;
+    n.textContent = '· ' + o.length + (o.length >= 500 ? '+' : '') + ' au total';
+    bx.innerHTML = `<p style="margin:0 0 10px">Dernières 24 h : <strong>${since(24)}</strong> · 7 derniers jours : <strong>${since(168)}</strong> · Total : <strong>${o.length}${o.length >= 500 ? '+' : ''}</strong></p>`
+      + (o.length ? '<ul class="timeline" style="max-height:320px;overflow:auto">' + o.map(x => `<li>${esc(dt(x.at))}${x.device ? ' · ' + esc(x.device) : ''}</li>`).join('') + '</ul>' : '<p style="margin:0">Aucune ouverture pour l’instant.</p>')
+      + '<p style="margin:10px 0 0;font-size:.85em">Chaque ligne est une ouverture de la page, la vôtre comprise. Aucune saisie n’est enregistrée.</p>';
+  });
   app.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { S.filter = b.dataset.f; pageAdmin(); });
   app.querySelectorAll('tbody tr[data-id]').forEach(tr => tr.onclick = () => { S.sel = tr.dataset.id; pageAdmin(); });
   app.querySelectorAll('[data-del]').forEach(b => b.onclick = async ev => {
