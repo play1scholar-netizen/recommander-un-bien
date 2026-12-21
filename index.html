@@ -102,7 +102,7 @@ footer a{color:#fff}
 <nav class="sitenav" aria-label="Sites de David DOL"><div class="wrap"><a href="https://play1scholar-netizen.github.io/david-dol-immobilier/">Votre conseiller</a><a href="https://play1scholar-netizen.github.io/recommander-un-bien/" aria-current="page">Recommander un vendeur</a><a href="https://play1scholar-netizen.github.io/david-dol-immobilier/simulateur.html">Pourquoi des frais d’agence&nbsp;?</a></div></nav>
 <div id="app"><p class="narrow" style="padding:40px 20px">Chargement…</p></div>
 <footer><div class="wrap">
-<p style="margin:0 0 6px"><strong style="color:#fff">David DOL · Entreprise individuelle</strong> · agent commercial en immobilier, indépendant · SIRET <span data-cfg="siret"></span> · RSAC <span data-cfg="rsac"></span></p>
+<p style="margin:0 0 6px"><strong style="color:#fff">David DOL · Entreprise individuelle</strong> · agent commercial en immobilier, indépendant · <span data-cfg="immat"></span></p>
 <p style="margin:0 0 6px;font-size:12px">Mentions légales : agent commercial habilité par EURL Hervé Pierre Immobilier (Century 21 Aristide Briand, 84200 Carpentras), carte professionnelle CPI 8401 2017 000 023 147. Ce site et les primes relèvent de la seule entreprise de David DOL.</p>
 <p style="margin:0"><a href="#conditions">Conditions et confidentialité</a> · <a href="https://play1scholar-netizen.github.io/david-dol-immobilier/">Vendre ou estimer</a> · 06 80 10 19 55</p>
 </div></footer>
@@ -114,8 +114,7 @@ import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 const CFG = {
   url: 'https://zoyrrjgunkaugokgwxdv.supabase.co',
   key: 'sb_publishable_2swTKreWYMKDjED_IOLrfg_I91IWWPD',
-  siret: '[SIRET à compléter]',
-  rsac: '[en cours d’immatriculation]',
+  immat: 'immatriculé au RCS de Romans sous le numéro 503 990 582',
   adresse: '[adresse professionnelle à compléter]',
   email: 'dol_david@yahoo.fr',
   tel: '06 80 10 19 55',
@@ -431,10 +430,10 @@ async function pageConvention(id) {
   </div><p class="err" id="ce"></p></div>
   <div class="conv">
     <div class="head"><div><p style="margin:0;font-weight:700;font-size:15px">David DOL — entrepreneur individuel</p>
-      <p class="muted" style="margin:0;font-size:12px">Agent commercial indépendant · SIRET ${esc(CFG.siret)} · RSAC ${esc(CFG.rsac)}<br>${esc(CFG.adresse)} · ${esc(CFG.email)} · ${esc(CFG.tel)}<br>Agent commercial habilité par EURL Hervé Pierre Immobilier (Century 21 Aristide Briand, 200 place Aristide Briand, 84200 Carpentras), carte professionnelle CPI 8401 2017 000 023 147</p></div>
+      <p class="muted" style="margin:0;font-size:12px">Agent commercial indépendant · ${esc(CFG.immat)}<br>${esc(CFG.adresse)} · ${esc(CFG.email)} · ${esc(CFG.tel)}<br>Agent commercial habilité par EURL Hervé Pierre Immobilier (Century 21 Aristide Briand, 200 place Aristide Briand, 84200 Carpentras), carte professionnelle CPI 8401 2017 000 023 147</p></div>
       <p class="muted" style="margin:0;text-align:right;white-space:nowrap;font-size:12px">Réf. ${esc(r.ref)}<br>${esc(d(r.created_at))}<br>Conditions ${esc(r.conditions_version)}</p></div>
     <h1>CONVENTION D’APPORT D’AFFAIRES OCCASIONNEL</h1>
-    <p>Entre <strong>David DOL, entreprise individuelle</strong>, agent commercial en immobilier indépendant, ci-après « l’entreprise », et <strong>${esc((ap?.prenom || '') + ' ' + (ap?.nom || ''))}</strong>, ${esc(ap?.adresse || '[adresse]')}, ${esc(ap?.email || '')}, ci-après « l’apporteur ».</p>
+    <p>Entre <strong>David DOL, entreprise individuelle</strong>, agent commercial en immobilier indépendant, ${esc(CFG.immat)}, ci-après « l’entreprise », et <strong>${esc((ap?.prenom || '') + ' ' + (ap?.nom || ''))}</strong>, ${esc(ap?.adresse || '[adresse]')}, ${esc(ap?.email || '')}, ci-après « l’apporteur ».</p>
     <p><strong>Objet.</strong> L’apporteur transmet ponctuellement une information ou réalise une simple mise en relation concernant le bien ${esc(bienLabel(r))} (réf. ${esc(r.ref)}). Il ne dispose d’aucun mandat pour négocier, estimer, faire visiter, recueillir des fonds, signer ou engager l’entreprise ou l’agence.</p>
     ${MENTIONS}
     <p><strong>Antériorité.</strong> L’entreprise reste libre de donner suite ou non à la recommandation. Si le même bien a déjà été recommandé par un autre apporteur, seul le premier apport, horodaté, est retenu ; l’apporteur en est informé avec la date de ce premier apport.</p>
@@ -518,7 +517,7 @@ async function pageAdmin() {
       const atm = await import('https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/+esm'); const autoTable = typeof atm.default === 'function' ? atm.default : atm.default.default;
       const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
       doc.setFontSize(14); doc.text('Recommandations · David DOL', 14, 15);
-      doc.setFontSize(9); doc.text('Édité le ' + new Date().toLocaleDateString('fr-FR'), 14, 21);
+      doc.setFontSize(9); doc.text('David DOL, entreprise individuelle, ' + CFG.immat + ' · Édité le ' + new Date().toLocaleDateString('fr-FR'), 14, 21);
       autoTable(doc, { startY: 26, styles: { fontSize: 8, cellPadding: 2 }, headStyles: { fillColor: [37, 37, 38], textColor: [255, 255, 255] }, alternateRowStyles: { fillColor: [246, 245, 242] },
         head: [['Reçue le', 'Apporteur', 'E-mail apporteur', 'Bien', 'Statut', 'Prime', 'Virement', 'Convention']],
         body: refs.map(r => [d(r.created_at), ap(r.apporteur_id), P[r.apporteur_id]?.email || '', bienLabel(r), ST[r.statut], PA[r.paiement], d(r.paiement_date), r.conv_signe_ei_le ? 'signée' : r.conv_accepte_le ? 'à contre-signer' : 'non acceptée']) });
@@ -570,7 +569,7 @@ async function pageAdmin() {
 function pageConditions() {
   app.innerHTML = topbar() + `<section class="band"><div class="narrow stack">
     <h1>Conditions et confidentialité</h1>
-    <p><strong>Qui ?</strong> David DOL, entreprise individuelle, agent commercial en immobilier indépendant (SIRET ${esc(CFG.siret)}, RSAC ${esc(CFG.rsac)}). Ce site et les primes relèvent de sa seule entreprise. Mentions légales : agent commercial habilité par EURL Hervé Pierre Immobilier (Century 21 Aristide Briand, 200 place Aristide Briand, 84200 Carpentras), carte professionnelle CPI 8401 2017 000 023 147.</p>
+    <p><strong>Qui ?</strong> David DOL, entreprise individuelle, agent commercial en immobilier indépendant (${esc(CFG.immat)}). Ce site et les primes relèvent de sa seule entreprise. Mentions légales : agent commercial habilité par EURL Hervé Pierre Immobilier (Century 21 Aristide Briand, 200 place Aristide Briand, 84200 Carpentras), carte professionnelle CPI 8401 2017 000 023 147.</p>
     <p><strong>La prime.</strong> ${CFG.prime} € par recommandation aboutissant à un mandat de vente obtenu par David DOL puis à la vente du bien sous ce mandat, constatée par l’acte authentique, dans les 12 mois suivant la transmission. Virement sous 30 jours après l’acte. Une recommandation peut être refusée. En cas de doublon, le premier apporteur est retenu et le suivant en est informé avec la date du premier apport. Aucune somme n’est due pour la seule transmission d’une information.</p>
     ${MENTIONS}
     <p><strong>Rôle de l’apporteur.</strong> Simple mise en relation, à titre occasionnel. L’apporteur ne négocie pas, n’estime pas, ne fait pas visiter et ne reçoit aucun fonds.</p>
