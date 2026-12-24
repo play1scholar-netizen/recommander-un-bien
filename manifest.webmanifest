@@ -1,0 +1,20 @@
+{
+  "id": "./",
+  "name": "Recommander un bien · David DOL",
+  "short_name": "Recommander",
+  "description": "Recommandez un propriétaire vendeur et suivez votre recommandation.",
+  "start_url": "./#accueil",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#252526",
+  "lang": "fr",
+  "icons": [
+    {
+      "src": "./assets/app-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
