@@ -3,6 +3,11 @@
 <head>
 <meta charset="utf-8"><meta http-equiv="Cache-Control" content="no-cache">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#252526">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./assets/app-icon.svg" type="image/svg+xml">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Recommander un bien">
 <title>Recommander un bien · David DOL</title>
 <meta name="description" content="Recommandez un bien à vendre à David DOL, conseiller immobilier indépendant, et recevez 200 € si la vente se conclut.">
 <meta name="robots" content="noindex, nofollow">
@@ -191,7 +196,7 @@ function pageAccueil() {
     <p>Vous connaissez quelqu’un qui souhaite vendre son bien immobilier ?</p>
     <p class="big">${CFG.prime} €</p>
     <p>pour vous si la vente se concrétise grâce à votre recommandation</p>
-    <div class="actions"><a class="btn" href="#recommander">Recommander un bien</a><a class="btn out" href="#espace">Mon espace apporteur</a></div>
+    <div class="actions"><a class="btn" href="#recommander">Recommander un bien</a><button class="btn out" id="installApp" type="button">Installer sur mon téléphone</button><a class="btn out" href="#espace">Mon espace apporteur</a></div>
   </div></section>
   <div class="promo">Recommandation valable 12 mois · prime versée sous 30 jours après l’acte</div>
   <section class="band"><div class="narrow">
@@ -204,6 +209,17 @@ function pageAccueil() {
     <p class="muted">Une recommandation peut être refusée. Si le bien a déjà été recommandé, le premier apporteur est retenu. <a href="#conditions">Conditions et confidentialité</a></p>
   </div></section>`;
   bindTop();
+  const installBtn = document.getElementById('installApp');
+  if (installBtn) installBtn.onclick = async () => {
+    if (deferredInstallPrompt) {
+      deferredInstallPrompt.prompt();
+      const choice = await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      installBtn.textContent = choice.outcome === 'accepted' ? 'Appli installée' : 'Installer sur mon téléphone';
+      return;
+    }
+    alert('Pour garder cette appli sur votre téléphone : sur Android, ouvrez le menu ⋮ du navigateur puis choisissez « Installer l’application » ou « Ajouter à l’écran d’accueil ». Sur iPhone, touchez Partager dans Safari puis « Sur l’écran d’accueil ».');
+  };
 }
 
 // ===== Connexion : e-mail + code personnel à 4 chiffres =====
@@ -591,8 +607,12 @@ async function route() {
 }
 window.addEventListener('hashchange', route);
 sb.auth.onAuthStateChange((ev) => { if (ev === 'SIGNED_OUT') { S.session = null; } });
+let deferredInstallPrompt = null;
+window.addEventListener('beforeinstallprompt', event => { event.preventDefault(); deferredInstallPrompt = event; });
+window.addEventListener('appinstalled', () => { deferredInstallPrompt = null; });
 await refresh();
 route();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(error => console.warn('Installation web', error));
 </script>
 </body>
 </html>
