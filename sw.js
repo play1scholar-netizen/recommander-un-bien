@@ -1,4 +1,4 @@
-const CACHE = 'recommander-bien-shell-v1';
+const CACHE = 'recommander-bien-shell-v2';
 const HOME = './';
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.add(HOME)));
